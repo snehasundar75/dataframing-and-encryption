@@ -1,0 +1,22 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"1.25",
+   "Default View_TopLeft":"-247,-562",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.5.8 2022-09-21 7111 VDI=41 GEI=38 GUI=JA:10.0
+#  -string -flagsOSRD
+preplace port port-id_sig_50k -pg 1 -lvl 3 -x 590 -y -190 -defaultsOSRD
+preplace port port-id_sig_10k -pg 1 -lvl 3 -x 590 -y -380 -defaultsOSRD
+preplace port port-id_clk -pg 1 -lvl 0 -x -30 -y -320 -defaultsOSRD
+preplace port port-id_tick_500k -pg 1 -lvl 0 -x -30 -y -210 -defaultsOSRD
+preplace inst dds_50k -pg 1 -lvl 2 -x 430 -y -170 -defaultsOSRD
+preplace inst dds_10k -pg 1 -lvl 1 -x 140 -y -360 -defaultsOSRD
+preplace netloc Net 1 0 2 -10 -440 280
+preplace netloc Net1 1 0 2 0 -160 N
+preplace netloc dds_50k_m_axis_data_tdata 1 2 1 570 -190n
+preplace netloc dds_10k_m_axis_data_tdata 1 1 2 NJ -360 570
+levelinfo -pg 1 -30 140 430 590
+pagesize -pg 1 -db -bbox -sgen -140 -460 690 140
+"
+}
+

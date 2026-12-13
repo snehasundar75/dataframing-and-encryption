@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_top_level_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_top_level" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="334.333333 us"></ZoomStartTime>
+      <ZoomEndTime time="2,334.333334 us"></ZoomEndTime>
+      <Cursor1Time time="700.976036 us"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="73"></NameColumnWidth>
+      <ValueColumnWidth column_width="72"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="8" />
+   <wave_markers>
+      <marker time="250850842" label="" />
+      <marker time="350726640" label="" />
+      <marker time="470345328" label="" />
+      <marker time="502115000" label="" />
+      <marker time="450602438" label="" />
+   </wave_markers>
+   <wvobject fp_name="/tb_top_level/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/tick_500k_wire" type="logic">
+      <obj_property name="ElementShortName">tick_500k_wire</obj_property>
+      <obj_property name="ObjectShortName">tick_500k_wire</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/tx_serial" type="array">
+      <obj_property name="ElementShortName">tx_serial[7:0]</obj_property>
+      <obj_property name="ObjectShortName">tx_serial[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+      <obj_property name="AnalogYRangeType">ANALOG_YRANGETYPE_AUTO</obj_property>
+      <obj_property name="AnalogYRangeMin">0.000000</obj_property>
+      <obj_property name="AnalogYRRangeMax">0.000000</obj_property>
+      <obj_property name="AnalogInterpolation">ANALOG_INTERPOLATION_HOLD</obj_property>
+      <obj_property name="AnalogOffscale">ANALOG_OFFSCALE_HIDE</obj_property>
+      <obj_property name="AnalogHorizLine">0.000000</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_50k_wave" type="array">
+      <obj_property name="ElementShortName">final_50k_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_50k_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_10k_wave" type="array">
+      <obj_property name="ElementShortName">final_10k_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_10k_wave[7:0]</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/error_50k" type="array">
+      <obj_property name="ElementShortName">error_50k[7:0]</obj_property>
+      <obj_property name="ObjectShortName">error_50k[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/error_10k" type="array">
+      <obj_property name="ElementShortName">error_10k[7:0]</obj_property>
+      <obj_property name="ObjectShortName">error_10k[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+</wave_config>

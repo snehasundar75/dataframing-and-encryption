@@ -1,0 +1,2243 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image.png}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-1.png}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-2.png}}
+The Logic: The ``Read Head'' Pointer Imagine your 1D serial array is a
+long strip of magnetic cassette tape. The receiver (the demultiplexer)
+acts like a tape player with a Read Head (a pointer).
+
+Because the receiver knows the ``protocol'' you established (the exact
+number of samples for each time slot), the logic is just a reverse of
+what you built:
+
+The pointer starts at index 1.
+
+It reads N50 samples and routes them to the ``50kHz Output Buffer.'' It
+moves the pointer forward by N50.
+
+It reads N10 samples and routes them to the ``10kHz Output Buffer.'' It
+moves the pointer forward by N10.
+
+It does the same for the DC signals.
+
+If there are more subframes, it loops back to step 2 and appends the
+next chunk of data right onto the end of the buffers, seamlessly
+stitching the waves back together. MATLAB CODE: DEMULTIPLEXER: \%
+======================================================== \% THE
+DEMULTIPLEXER (RECONSTRUCTION) \%
+========================================================
+
+\% 1. Create empty buffers for the reconstructed signals rx\_s1 =
+{[}{]}; rx\_s2 = {[}{]}; rx\_high = {[}{]}; rx\_low = {[}{]};
+
+\% 2. Create the ``Read Head'' pointer pointer = 1;
+
+\% 3. Loop through the serial stream and route the data for k =
+1:subframes \% Read the 50 kHz chunk and append to its buffer rx\_s1 =
+{[}rx\_s1, serial(pointer : pointer + N50 - 1){]}; pointer = pointer +
+N50;
+
+\begin{verbatim}
+% Read the 10 kHz chunk and append to its buffer
+rx_s2 = [rx_s2, serial(pointer : pointer + N10 - 1)];
+pointer = pointer + N10;
+
+% Read the DC High chunk and append to its buffer
+rx_high = [rx_high, serial(pointer : pointer + NH - 1)];
+pointer = pointer + NH;
+
+% Read the DC Low chunk and append to its buffer
+rx_low = [rx_low, serial(pointer : pointer + NL - 1)];
+pointer = pointer + NL;
+\end{verbatim}
+
+end
+
+\% ======================================================== \% PROOF OF
+RECONSTRUCTION (PLOTTING) \%
+========================================================
+
+\% Create a time vector for the reconstructed signals t\_reconstructed =
+(0:length(rx\_s1)-1) * dt;
+
+figure(`Name', `Reconstruction Proof');
+
+\% Plot the Original 50kHz vs Reconstructed 50kHz subplot(2,1,1);
+plot(t, s1(1:length(t)), `k-', `LineWidth', 2); title(`Original 50 kHz
+Signal (Transmitter)'); xlabel(`Time (s)'); ylabel(`Amplitude');
+
+subplot(2,1,2); \% Use markers to show we stitched it together from
+samples! plot(t\_reconstructed, rx\_s1, `ro-', `MarkerSize', 4,
+`MarkerFaceColor', `r'); title(sprintf(`Reconstructed 50 kHz Signal
+(Receiver) - \%d Subframes', subframes)); xlabel(`Time (s)');
+ylabel(`Amplitude');
+
+/////////////////////////////////////////////////// When subframes = 1
+(Case 1): The for loop in the demultiplexer only runs once. The pointer
+grabs one massive block of 200 samples and plots it. It is incredibly
+simple, which is why your guide wants you to verify it first.
+
+When subframes = 4 (Case 3): The for loop runs 4 times. The pointer
+grabs 50 samples, skips the other signals, grabs another 50 samples,
+skips, and so on. The fact that the plotted red line still perfectly
+matches the black line proves that your math for interleaving and your
+pointer logic for unscrambling are both flawless.
+/////////////////////////////////////////////////////////////// COMPLETE
+CODE IN MATLAB clc;clear; close all;
+
+fs = 500000;\\
+dt = 1/fs;\\
+frame\_duration = 0.001;
+
+\% MODIFICATION 1: Subtracted `dt' so the time vector generates exactly
+500 \% samples instead of 501. This prevents any dimension mismatches! t
+= 0:dt:frame\_duration-dt;
+
+f1 = 50000; f2 = 10000; s1 = cos(2\emph{pi}f1\emph{t); s2 =
+cos(2}pi\emph{f2}t); high = 5*ones(1,length(t)); low =
+zeros(1,length(t));
+
+\% MODIFICATION 2: Changed to 1 frame to satisfy the guide's request
+subframes = 1;
+
+\% MODIFICATION 3: Updated to the new timings your guide provided T50 =
+0.4e-3; \% 0.4 ms - 50 kHz T10 = 0.4e-3; \% 0.4 ms - 10 kHz TH =
+0.08e-3; \% 0.08 ms - 5v TL = 0.12e-3; \% 0.12 ms - 0v
+
+N50 = round(T50 * fs); N10 = round(T10 * fs); NH = round(TH * fs);\\
+NL = round(TL * fs);
+
+slots\_subframe = N50 + N10 + NH + NL; \% per subframe total\_slots =
+slots\_subframe * subframes; frame = zeros(subframes, slots\_subframe);
+i1 = 1; i2 = 1; i3 = 1; i4 = 1;
+
+\% Your original multiplexing logic works perfectly for 1 frame! for k =
+1:subframes frame(k, 1:N50) = s1(i1:i1+N50-1); i1 = i1 + N50; frame(k,
+N50+1:N50+N10) = s2(i2:i2+N10-1); i2 = i2 + N10; frame(k,
+N50+N10+1:N50+N10+NH) = high(i3:i3+NH-1); i3 = i3 + NH; frame(k,
+N50+N10+NH+1:end) = low(i4:i4+NL-1); i4 = i4 + NL; end
+
+fprintf(`Frame (\%d x \%d):\n', subframes, slots\_subframe);
+disp(frame); serial = reshape(frame.',1,{[}{]});
+fprintf(`\nserialized stream length: \%d\n', length(serial));
+subframe\_duration = T50 + T10 + TH + TL; fprintf(`\nFrame Size = \%g
+ms\n', frame\_duration * 1000); fprintf(`Subframe Size = \%g ms\n',
+subframe\_duration * 1000); fprintf(`Sampling Rate = \%g kHz\n\n', fs /
+1000);
+
+parameters = {[} ``Frame Size'' ``Subframe Size'' ``Slots/Subframe''
+``Total Slots/Frame'' ``Data Rate (8-bit)'' {]};
+
+value = \{ sprintf(`\%g ms', frame\_duration * 1000); sprintf(`\%g ms',
+subframe\_duration * 1000); sprintf(`\%d samples', slots\_subframe);
+sprintf(`\%d samples', total\_slots); sprintf(`\%d x 8 = \%d
+bits/frame', total\_slots, total\_slots * 8); \};
+
+disp(table(parameters,value));
+
+\%
+=========================================================================
+\% ADDITION: DEMULTIPLEXER (RECONSTRUCTION LOGIC) \%
+=========================================================================
+\% We create empty buffers to hold the reconstructed signals rx\_s1 =
+{[}{]}; rx\_s2 = {[}{]}; rx\_high = {[}{]}; rx\_low = {[}{]};
+
+\% The Read Head pointer starts at the beginning of the serial stream
+pointer = 1;
+
+\% The receiver uses the exact same `subframes' loop to unpack the data!
+for k = 1:subframes rx\_s1 = {[}rx\_s1, serial(pointer :
+pointer+N50-1){]}; pointer = pointer + N50;
+
+\begin{verbatim}
+rx_s2 = [rx_s2, serial(pointer : pointer+N10-1)];
+pointer = pointer + N10;
+
+rx_high = [rx_high, serial(pointer : pointer+NH-1)];
+pointer = pointer + NH;
+
+rx_low = [rx_low, serial(pointer : pointer+NL-1)];
+pointer = pointer + NL;
+\end{verbatim}
+
+end
+
+\%
+=========================================================================
+\% PROOF: PLOTTING THE RECONSTRUCTED 50 kHz SIGNAL \%
+=========================================================================
+t\_reconstructed = (0:length(rx\_s1)-1) * dt;
+
+figure(`Name', `Reconstruction Proof');
+
+subplot(2,1,1); plot(t\_reconstructed, s1(1:length(rx\_s1)), `k-',
+`LineWidth', 2); title(`Original 50 kHz Signal (Transmitted)');
+xlabel(`Time (s)'); ylabel(`Amplitude');
+
+subplot(2,1,2); plot(t\_reconstructed, rx\_s1, `ro-', `MarkerSize', 4,
+`MarkerFaceColor', `r'); title(`Reconstructed 50 kHz Signal
+(Demultiplexed from Serial Stream)'); xlabel(`Time (s)');
+ylabel(`Amplitude');
+////////////////////////////////////////////////////////// NIRMALISED
+CODE FOR ALL FRAMES clc; clear; close all;
+
+\%
+=========================================================================
+\% 1. INITIALIZATION \& SIGNAL GENERATION \%
+=========================================================================
+fs = 500000;\\
+dt = 1/fs;\\
+frame\_duration = 0.001;\\
+t = 0:dt:frame\_duration-dt;
+
+\% Generate Original Signals s1 = cos(2\emph{pi}50000\emph{t); s2 =
+cos(2}pi\emph{10000}t); high = 5 * ones(1, length(t)); low = zeros(1,
+length(t));
+
+\% Configuration subframes = 1; N50 = round(0.4e-3 * fs); N10 =
+round(0.4e-3 * fs); NH = round(0.08e-3 * fs);\\
+NL = round(0.12e-3 * fs);
+
+\%
+=========================================================================
+\% 2. MAIN EXECUTION (Using our custom functions) \%
+=========================================================================
+
+\% Step A: Multiplex the signals into a single stream serial\_stream =
+framing(s1, s2, high, low, N50, N10, NH, NL, subframes);
+
+fprintf(`\nSerialized stream successfully generated! Length: \%d
+samples\n', length(serial\_stream));
+
+\% Step B: Demultiplex the stream back into separate signals {[}r\_s1,
+r\_s2, r\_high, r\_low{]} = deframing(serial\_stream, N50, N10, NH, NL,
+subframes);
+
+\% Step C: Plot the results to verify plot\_results(dt, s1, s2, high,
+low, r\_s1, r\_s2, r\_high, r\_low);
+
+\%
+=========================================================================
+\%
+=========================================================================
+\% LOCAL FUNCTIONS \%
+=========================================================================
+\%
+=========================================================================
+
+function serial = framing(s1, s2, high, low, N50, N10, NH, NL,
+subframes) \% This function acts as the Multiplexer (MUX)
+slots\_subframe = N50 + N10 + NH + NL; frame = zeros(subframes,
+slots\_subframe); i1 = 1; i2 = 1; i3 = 1; i4 = 1;
+
+\begin{verbatim}
+for k = 1:subframes
+    frame(k, 1:N50) = s1(i1:i1+N50-1);
+    i1 = i1 + N50;
+    
+    frame(k, N50+1:N50+N10) = s2(i2:i2+N10-1);
+    i2 = i2 + N10;
+    
+    frame(k, N50+N10+1:N50+N10+NH) = high(i3:i3+NH-1);
+    i3 = i3 + NH;
+    
+    frame(k, N50+N10+NH+1:end) = low(i4:i4+NL-1);
+    i4 = i4 + NL;
+end
+
+% Convert the 2D matrix into a 1D serial stream
+serial = reshape(frame.', 1, []);
+\end{verbatim}
+
+end
+
+function {[}r\_s1, r\_s2, r\_high, r\_low{]} = deframing(serial, N50,
+N10, NH, NL, subframes) \% This function acts as the Demultiplexer
+(DEMUX) r\_s1 = {[}{]}; r\_s2 = {[}{]}; r\_high = {[}{]}; r\_low =
+{[}{]}; pointer = 1;
+
+\begin{verbatim}
+for k = 1:subframes
+    r_s1 = [r_s1, serial(pointer : pointer+N50-1)];
+    pointer = pointer + N50;
+    
+    r_s2 = [r_s2, serial(pointer : pointer+N10-1)];
+    pointer = pointer + N10;
+    
+    r_high = [r_high, serial(pointer : pointer+NH-1)];
+    pointer = pointer + NH;
+    
+    r_low = [r_low, serial(pointer : pointer+NL-1)];
+    pointer = pointer + NL;
+end
+\end{verbatim}
+
+end
+
+function plot\_results(dt, s1, s2, high, low, r\_s1, r\_s2, r\_high,
+r\_low) \% This function handles all graphical output figure(`Name',
+`Multiplexer Validation', `Position', {[}100, 100, 800, 800{]});
+
+\begin{verbatim}
+% Plot 1: 50 kHz
+t_rx1 = (0:length(r_s1)-1) * dt;
+subplot(4,1,1);
+plot(t_rx1, s1(1:length(r_s1)), 'k-', 'LineWidth', 1.5); hold on;
+plot(t_rx1, r_s1, 'g--', 'LineWidth', 1.5); hold off;
+title('Reconstructed 50 kHz Signal');
+legend('Original', 'Reconstructed');
+
+% Plot 2: 10 kHz
+t_rx2 = (0:length(r_s2)-1) * dt;
+subplot(4,1,2);
+plot(t_rx2, s2(1:length(r_s2)), 'k-', 'LineWidth', 1.5); hold on;
+plot(t_rx2, r_s2, 'g--', 'LineWidth', 1.5); hold off;
+title('Reconstructed 10 kHz Signal');
+legend('Original', 'Reconstructed');
+
+% Plot 3: DC High
+t_rx3 = (0:length(r_high)-1) * dt;
+subplot(4,1,3);
+plot(t_rx3, high(1:length(r_high)), 'k-', 'LineWidth', 1.5); hold on;
+plot(t_rx3, r_high, 'g--', 'LineWidth', 1.5); hold off;
+title('Reconstructed DC High (5V)');
+legend('Original', 'Reconstructed');
+ylim([-1, 6]); % Ensure it doesn't look flat on the axis
+
+% Plot 4: DC Low
+t_rx4 = (0:length(r_low)-1) * dt;
+subplot(4,1,4);
+plot(t_rx4, low(1:length(r_low)), 'k-', 'LineWidth', 1.5); hold on;
+plot(t_rx4, r_low, 'r--', 'LineWidth', 1.5); hold off;
+title('Reconstructed DC Low (0V)');
+legend('Original', 'Reconstructed');
+ylim([-1, 6]);
+\end{verbatim}
+
+end
+
+///////////////////////////////////////////////////////////// In the
+real world, the serialized stream represents the actual physical wire
+(or radio antenna).
+
+Imagine you have 4 computers trying to send data, which normally
+requires 4 separate cables. A multiplexer takes those 4 cables and
+funnels them into 1 single cable (like a fiber optic line under the
+ocean).
+
+The serialized stream is the exact sequence of electrical voltages
+traveling down that single physical cable one after another. When you
+type reshape in MATLAB, you are mathematically simulating the act of
+taking data from 4 parallel wires and shoving it sequentially onto 1
+single wire. When you run Case 3 (4 Subframes), you don't send the
+entire 50 kHz wave at once. You chop it up.
+
+Your multiplexer grabs the first 50 samples of the 50 kHz wave.
+
+Then, it stops looking at the 50 kHz wave and spends time looking at the
+10 kHz wave, the DC High, and the DC Low.
+
+While your multiplexer is looking away, the original continuous 50 kHz
+wave keeps oscillating in the background.
+
+When your multiplexer finally comes back for the second subframe, the 50
+kHz wave is at a completely different point in its cycle!
+
+Now, look at this line in your Demultiplexer code: r\_s1 = {[}r\_s1,
+serial(\ldots){]};
+
+This line tells MATLAB to take the new chunk and glue it directly onto
+the end of the first chunk. Because time passed between those two
+chunks, the wave's phase doesn't match up. You are mathematically gluing
+a ``peak'' directly to a ``valley.''
+
+MATLAB connects those two mismatched points with a straight line, which
+looks like a violent vertical spike on your graph.
+
+Is this a mistake? No! In a raw Time Division Multiplexed stream, this
+is exactly what the data looks like.
+
+If this were a real physical system, sending those sharp spikes to a
+speaker or a radio antenna would cause horrible distortion
+(high-frequency noise). To fix this, a real hardware receiver passes the
+reconstructed signal through a Low-Pass Filter (LPF). The filter acts
+like a shock absorber, smoothing out those harsh, jagged spikes and
+mathematically restoring the pure, continuous sine wave.
+
+Since you haven't added digital filters to your MATLAB code yet, you are
+seeing the raw, unpolished ``stitched'' data.
+
+I've built an interactive visualizer below so you can see exactly how
+the size of the ``Time Gap'' (the time your multiplexer spends looking
+at other signals) dictates how severe those spikes are.
+\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}\VERILOG=
+VIVAD0/////////////////
+
+THEORY WHY???????????????????????????????? How to Handle the ClocksYou
+asked whether your clock signal should be 50k or 500k. The answer is
+neither.In Vivado, your FPGA board (like a Basys, Zybo, or Pynq) will
+have a much faster main system clock (usually 50 MHz or 100 MHz). Do not
+try to divide the clock directly to create a 500 kHz clock. Instead, you
+use the main system clock to create a Clock Enable (CE) tick.If your
+system clock is 100 MHz, you create a simple counter that counts to 200.
+Every time it hits 200, it pulses a ``tick'' signal high for exactly one
+clock cycle. That tick happens exactly at 500 kHz (every \(2 \mu s\)),
+and you will use this tick to trigger your sampling and multiplexing
+logic.3. Do You Need Memory and Datasheets?Memory: Yes, to simulate
+this, you need the actual data of the 50 kHz and 10 kHz sine waves.
+Since you are just simulating, the easiest step-by-step way is to use a
+ROM (Read-Only Memory) or a Look-Up Table (LUT). You can generate the
+sample values for a sine wave in MATLAB or Python, save them as a .coe
+or .txt file, and load them into a Block RAM (BRAM) in
+Vivado.Datasheets: You do not need to dive into heavy hardware
+datasheets yet. The only documentation you might want to glance at is
+Xilinx's guide on Block Memory Generator IP (if you decide to use IP for
+your ROM) or the DDS Compiler IP (which can generate sine waves
+automatically without needing external memory files).4. Step-by-Step
+Implementation PlanTo avoid writing bulk code, follow this modular,
+highly-debuggable approach. Verify each module in a Testbench before
+moving to the next.Step 1: The Tick Generator. Write a simple module
+that takes your system clock and outputs a tick\_500k pulse every
+\(2 \mu s\). Simulate this to ensure the timing is perfect.Step 2: The
+Master Counter. Write a module that counts from 0 to 124 (your 125
+samples), incrementing only when tick\_500k is high. It should reset to
+0 at 124. This counter represents your 0.25 ms subframe.Step 3: Signal
+Generators (ROMs). Create memory blocks that output the digital values
+of your 50 kHz and 10 kHz signals based on an address.Step 4: The
+Multiplexer (FSM). Write a simple state machine (or if/else block) tied
+to your Master Counter:if (count \textgreater= 0 and count \textless{}
+50) \(\rightarrow\) Output Signal 1if (count \textgreater= 50 and count
+\textless{} 100) \(\rightarrow\) Output Signal 2if (count \textgreater=
+100 and count \textless{} 110) \(\rightarrow\) Output DC Highif (count
+\textgreater= 110 and count \textless{} 125) \(\rightarrow\) Output DC
+LowHere is an interactive visualization to help you conceptually grasp
+what the resulting multiplexed waveform will look like over the 0.25 ms
+subframe.
+
+TDM FRAME VISUALISATION--------------------------
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-3.png}}
+In FPGA design, it is bad practice to create new, slower clock signals
+by dividing the main clock and routing them into the clock pins of your
+flip-flops. Instead, we use the main, high-speed system clock for
+everything, but we create a ``Clock Enable'' signal---a pulse (or
+``tick'') that goes high for exactly one clock cycle whenever we want
+something to happen.
+
+You need a sampling rate of 500 kHz. That means you need a tick exactly
+every 2 microseconds (µs).
+
+To do this, we need to know your main system clock frequency. A very
+common frequency for Xilinx/Vivado boards (like the Basys 3) is 100 MHz.
+
+A 100 MHz clock ticks every 10 nanoseconds (ns).
+
+To get 2 µs (2000 ns), we need to count exactly 200 clock cycles (2000 /
+10 = 200).
+
+`timescale 1ns / 1ps
+
+module tick\_generator \#( parameter MAX\_COUNT = 199 // Counts 0 to
+199, which is 200 cycles )( input wire clk, // Main system clock (e.g.,
+100 MHz) input wire rst, // Active-high reset output reg tick\_500k //
+Goes high for 1 cycle every 2 microseconds );
+
+\begin{verbatim}
+// Register to hold the current count
+reg [7:0] counter; // 8 bits is enough to count to 200
+
+always @(posedge clk or posedge rst) begin
+    if (rst) begin
+        counter <= 8'd0;
+        tick_500k <= 1'b0;
+    end else begin
+        if (counter == MAX_COUNT) begin
+            counter <= 8'd0;       // Reset counter
+            tick_500k <= 1'b1;     // Output the tick
+        end else begin
+            counter <= counter + 8'd1; // Keep counting
+            tick_500k <= 1'b0;         // Keep tick low
+        end
+    end
+end
+\end{verbatim}
+
+endmodule
+TESTBENCH------------------------------------------------------
+
+`timescale 1ns / 1ps
+
+module tb\_tick\_generator();
+
+\begin{verbatim}
+// Inputs to the module under test
+reg clk;
+reg rst;
+
+// Output from the module under test
+wire tick_500k;
+
+// Instantiate the module
+tick_generator #(
+    .MAX_COUNT(199)
+) uut (
+    .clk(clk), 
+    .rst(rst), 
+    .tick_500k(tick_500k)
+);
+
+// Generate a 100 MHz clock (10ns period -> toggles every 5ns)
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk; 
+end
+
+// Test sequence
+initial begin
+    // Initialize Inputs
+    rst = 1;
+
+    // Wait 100 ns for global reset to finish
+    #100;
+    
+    // Release reset
+    rst = 0;
+
+    // Let it run for 10 microseconds to observe a few ticks
+    #10000;
+    
+    // Stop simulation
+    $finish;
+end
+\end{verbatim}
+
+endmodule RESILT: LOIGC DIAGRAM:
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-4.png}}
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-5.png}}
+
+about the 10 ns width is incredibly insightful. It strikes at the very
+core difference between the continuous math you learn in a calculus
+class and the discrete reality of digital hardware.The Short AnswerIn a
+digital FPGA, there is no such thing as a ``zero-width spike.'' Time
+does not flow smoothly; it is chopped up into discrete blocks by your
+system clock. The absolute shortest duration anything can happen inside
+an FPGA is exactly one clock cycle.The Math Behind the 10 nsYour system
+clock is running at 100 MHz. Let's look at the mathematical relationship
+between frequency and time
+(period):\[T = \frac{1}{f}\]\(f = 100,000,000 \text{ cycles per second}\)
+(100
+MHz)\(T = \frac{1}{100,000,000} \text{ seconds} = 0.00000001 \text{ seconds}\)\(0.00000001 \text{ seconds} = \mathbf{10 \text{ ns}}\)Because
+your board's ``heartbeat'' pulses every 10 ns, that is the smallest
+quantum of time it understands.Why Verilog Forces This WidthLook closely
+at the first line inside our Verilog block:always @(posedge clk)This
+line is a strict rule: ``Only change the outputs exactly when the clock
+transitions from low to high (the positive edge).''Here is a
+step-by-step of what happened in your simulation at the 2100 ns mark:At
+2090 ns (Clock Edge 199): The counter hits 199.At 2100 ns (Clock Edge
+200): The always block wakes up. It sees the counter is at 199. It
+resets the counter to 0 and immediately drives tick\_500k HIGH.Between
+2100 ns and 2110 ns: The block goes back to sleep. Nothing is allowed to
+change. tick\_500k stays HIGH.At 2110 ns (Clock Edge 201): The always
+block wakes up again. It sees the counter is now 0. It drives tick\_500k
+LOW.The signal was forced to stay high for the duration between clock
+edge 200 and clock edge 201. That duration is exactly 10 ns. We call
+this a single-cycle pulse.To help solidify this concept, here is an
+interactive tool where you can change the clock frequency and see how it
+fundamentally changes the width of your ``spike.''
+
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-6.png}}
+a .wcfg file, which just saves your visual preferences (like zoom level
+and colors). The .wdb file is the actual heavy-duty file that contains
+all the 1s and 0s of your simulation results.
+
+Vivado generates this file automatically every time you run a
+simulation. You don't need to write any code to get it; you just need to
+know where Vivado hides it on your computer.
+
+Here is exactly how to find it:
+
+Step-by-Step to Locate Your .wdb File Open your File Explorer (outside
+of Vivado) and navigate to the main folder where you saved your Vivado
+project.
+
+Inside your main project folder, look for a folder named .sim. Open it.
+
+Open the folder named sim\_1.
+
+Open the folder named behav.
+
+Open the folder named xsim.
+
+Look for a file named tb\_tick\_generator\_behav.wdb.
+
+(The full file path usually looks something like this:
+C:\Xilinx\_Projects\MyProject\MyProject.sim\sim\_1\behav\xsim\tb\_tick\_generator\_behav.wdb)
+
+A Quick Warning About .wdb Files Because .wdb files contain the data for
+every single nanosecond of your simulation, they can get very large,
+very quickly. You usually cannot open them in a standard text editor to
+read them. They are strictly meant to be opened by Vivado's waveform
+viewer.
+
+If you ever need to send your simulation results to someone else (like
+your guide), you usually have to send them both the .wdb file and the
+.wcfg file together so they can see exactly what you are seeing. Step 2:
+The Master CounterThe Concept: We need a timeline for your \(250 \mu s\)
+subframe. Since we are taking one sample every \(2 \mu s\), your
+subframe consists of exactly 125 samples.We are going to build a counter
+that counts from 0 to 124 (which is 125 total numbers).The crucial part
+is that this counter does not count up on every single system clock
+cycle. It only counts up when it sees the tick\_500k pulse from Step 1.
+This is a classic ``Clock Enable'' architecture and is the safest, most
+professional way to handle multiple timing domains in an FPGA.Here is an
+interactive visualization to show you exactly how the fast clock, the
+rare tick, and the slow counter work together.
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-7.png}}
+\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}\MASTER COUNTER\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\item
+  module master\_counter \#( parameter MAX\_SAMPLE = 499 // Counts 0 to
+  124 (125 total samples) )( input wire clk, // Main system clock input
+  wire rst, // Active-high reset input wire tick\_500k, // The 2us
+  enable tick from Step 1 output reg {[}8:0{]} count // The current
+  sample number (0 to 124) );
+
+  always @(posedge clk or posedge rst) begin if (rst) begin count
+  \textless= 7'd0; // Reset back to sample 0 end else if (tick\_500k)
+  begin // We ONLY count when the tick is high! if (count ==
+  MAX\_SAMPLE) begin count \textless= 7'd0; // Reached the end of the
+  subframe, loop to 0 end else begin count \textless= count + 7'd1; //
+  Go to the next sample end end // Notice there is no ``else'' for the
+  tick. // If tick\_500k is 0, the register automatically holds its
+  value. end
+\item
+  module signal\_generators( input wire clk, input wire {[}8:0{]}
+  master\_count, // The 0-124 count output wire {[}7:0{]} sig\_50k, //
+  Signal 1: 50 kHz Sine output wire {[}7:0{]} sig\_10k, // Signal 2: 10
+  kHz Sine output wire {[}7:0{]} dc\_high, // Signal 3: DC High output
+  wire {[}7:0{]} dc\_low // Signal 4: DC Low );
+
+  // Calculate local memory addresses based on the master count wire
+  {[}3:0{]} addr\_10\_sample = master\_count \% 10; // Loops 0 to 9 wire
+  {[}5:0{]} addr\_50\_sample = master\_count \% 50; // Loops 0 to 49
+
+  // ---------------------------------------------------- // Plug in
+  Chip 1: The 50 kHz BRAM //
+  ---------------------------------------------------- bram\_50k
+  rom\_50k\_inst ( .clka(clk),\\
+  .addra(addr\_10\_sample),\\
+  .douta(sig\_50k)\\
+  );
+
+  // ---------------------------------------------------- // Plug in
+  Chip 2: The 10 kHz BRAM //
+  ---------------------------------------------------- bram\_10k
+  rom\_10k\_inst ( .clka(clk),\\
+  .addra(addr\_50\_sample),\\
+  .douta(sig\_10k)\\
+  );
+
+  // ---------------------------------------------------- // Signals 3
+  \& 4: DC Constants //
+  ---------------------------------------------------- // Hardwire DC
+  High to maximum 8-bit value (255) assign dc\_high = 8'd255;
+
+  // Hardwire DC Low to minimum 8-bit value (0) assign dc\_low = 8'd0;
+\end{enumerate}
+
+endmodule TESTBENCH FOR MASTER COUNTER `timescale 1ns / 1ps
+
+module tb\_master\_counter();
+
+\begin{verbatim}
+reg clk;
+reg rst;
+
+// Internal wire to connect Step 1 to Step 2
+wire tick_500k_wire; 
+
+// Output from the counter
+wire [6:0] count;
+
+// ----------------------------------------------------
+// Instantiate Step 1: The Tick Generator
+// ----------------------------------------------------
+tick_generator #(
+    .MAX_COUNT(199)
+) tick_gen_inst (
+    .clk(clk), 
+    .rst(rst), 
+    .tick_500k(tick_500k_wire)
+);
+
+// ----------------------------------------------------
+// Instantiate Step 2: The Master Counter
+// ----------------------------------------------------
+master_counter #(
+    .MAX_SAMPLE(124)
+) counter_inst (
+    .clk(clk), 
+    .rst(rst), 
+    .tick_500k(tick_500k_wire),
+    .count(count)
+);
+
+// Generate a 100 MHz clock
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk; 
+end
+
+// Test sequence
+initial begin
+    rst = 1;
+    #100;
+    rst = 0;
+
+    // One full subframe takes 250 us. 
+    // We will run the simulation for 260 us (260,000 ns) to watch it roll over.
+    #260000;
+    
+    $finish;
+end
+\end{verbatim}
+
+endmodule
+
+Simulation Time (The Vivado Window): Yes, because the reset is held high
+for the first 100 ns, your entire subframe timeline is shifted to the
+right. The counter starts at 100 ns. Because a full 125-sample subframe
+takes exactly 250,000 ns (250 µs), your very first subframe will
+technically end at exactly 250,100 ns on the Vivado timeline.
+
+Hardware Time (Real Life): The actual FPGA chip does not have a global
+``timeline'' that starts at zero when you plug it into the wall. When
+you push the physical reset button on the board, the chip freezes. The
+exact nanosecond you let go of the button, the FPGA considers that to be
+time zero.
+
+Do we need to account for it in the code? No! And here is the beauty of
+digital design: because we connected the exact same rst wire to both the
+tick\_generator and the master\_counter, they are perfectly
+synchronized. They both wait patiently in a frozen state for that 100
+ns, and then they take off from the starting line at the exact same
+picosecond. The code only cares about cycles, not absolute time.
+
+Step 3: The Signal Generators (ROMs) Now that your timing and counting
+are flawless, we need the actual data to transmit. You mentioned you do
+not want to generate large, bulky code.
+
+Instead of writing massive 125-line files for the signals, we can use a
+digital trick. We know our sampling rate is 500 kHz (one sample every 2
+µs):
+
+Signal 1 (50 kHz): One complete period takes 20 µs. That is exactly 10
+samples per period.
+
+Signal 2 (10 kHz): One complete period takes 100 µs. That is exactly 50
+samples per period.
+
+Create a new Design Source file named signal\_generators.v. To keep the
+code incredibly small, we will use a tiny 10-step Look-Up Table for the
+50 kHz sine wave. For the 10 kHz signal, we will use 5 lines of basic
+math to generate a synthetic triangle wave (which behaves identically
+for timing and multiplexer verification without needing 50 lines of
+code).1. The Ports (Inputs and Outputs)We know the counter needs to
+count from 0 to 124 (which gives us our 125 total samples for the
+subframe).To store the number 124 in binary, we need 7 bits because
+\(2^7 = 128\) (6 bits would only hold up to 63). Therefore, our output
+needs to be exactly reg {[}6:0{]} count.It will take in your main system
+clock (clk), your reset button (rst), and that special 2 µs pulse we
+made in Step 1 (tick\_500k).2. The Logic (The ``Clock Enable''
+pattern)This is the most important hardware design concept you will
+learn: The counter is still triggered by the incredibly fast 100 MHz
+clk, but it only does something if tick\_500k is high. If the clock
+ticks and tick\_500k is low (which it will be for 199 out of 200
+cycles), the counter just goes back to sleep and holds its current
+number.reg (Registers): These are signals that you, the person running
+the test, actively control. Think of clk as a signal generator you
+plugged into the wall, and rst as a physical button your finger is
+resting on.
+
+wire: These are exactly what they sound like---copper wires. You cannot
+magically force a wire to be a 1 or a 0; it only carries the signal that
+a chip outputs. We created a special wire called tick\_500k\_wire to
+carry the pulse from Module 1 to Module 2.tick\_generator is the name of
+the blueprint we wrote in Step 1.
+
+tick\_gen\_inst is just the name tag we give to this specific physical
+chip (it stands for ``instance'').
+
+The connections inside the parentheses are crucial: The dot (.clk)
+represents the physical metal pin on the chip. The name inside the
+parentheses (clk) represents the wire on our breadboard that we are
+plugging into that pin.
+
+Notice how the output pin .tick\_500k is plugged into our
+(tick\_500k\_wire).This block turns on the heartbeat of the whole
+system. It says: ``Start the clock at 0. Then, forever, wait 5
+nanoseconds (\#5) and flip the clock to whatever it currently isn't
+(\textasciitilde clk).'' Because it flips every 5 ns, a full up-and-down
+cycle takes 10 ns, perfectly generating our 100 MHz system clock.This
+block is a literal script of physical actions for Vivado to perform. It
+pushes the reset button so all your counters safely go to zero, waits a
+moment, and then lets go so the system can start counting. The \#260000
+is the amount of time we pull up a chair and watch the chips do their
+work before packing up the lab (\$finish).In hardware design, we always
+start counting from zero, not one.Because we start at zero, counting
+from 0 to 199 gives us exactly 200 distinct numbers (or 200 clock
+cycles).A Smaller ExampleImagine you only wanted to count 4 clock
+cycles. If you set your maximum count to 4, look at what the hardware
+actually does:Cycle 1: Counter is at 0Cycle 2: Counter is at 1Cycle 3:
+Counter is at 2Cycle 4: Counter is at 3Cycle 5: Counter is at 4If you
+wait for the counter to equal 4, you have accidentally waited for 5
+cycles. To wait for exactly 4 cycles, you have to tell the counter to
+stop when it sees 3.Applying It To Your ProjectYour main system clock
+ticks every 10 ns. You need your pulse to happen every 2000 ns
+(\(2 \mu s\)).\(2000 \text{ ns} / 10 \text{ ns per cycle} = \mathbf{200 \text{ cycles}}\).Here
+is the exact timeline of your Verilog code:When you let go of the reset
+button, the counter is sitting at 0.It takes 199 clock cycles for the
+counter to count all the way up from 0 to 199.On the 200th clock cycle,
+the always block wakes up, sees that the counter is currently at 199,
+and fires the logic that resets it to 0 and shoots the tick\_500k pulse
+high.Exactly 200 cycles have passed, which means exactly 2000 ns have
+passed! That is why we use 199 (or N-1) whenever we want to count N In
+the FPGA world, IP stands for Intellectual Property (specifically, ``IP
+Cores'').
+
+To put it simply: IP cores are the hardware equivalent of software
+libraries.
+
+If you are writing a Python program and you need to do complex math, you
+don't write the math algorithms from scratch; you just type import
+numpy. In Vivado, if you need to do something complex, you don't write
+the Verilog from scratch; you just drag and drop a Xilinx IP core into
+your project.
+
+Here are the three main reasons why professional hardware engineers use
+IP cores instead of writing pure Verilog for everything:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  It prevents reinventing the wheel (and saves years of time) Writing a
+  simple counter or a multiplexer is easy. But imagine your project
+  needs to communicate with a computer via a USB port, plug into an
+  Ethernet cable, or output video to an HDMI monitor. Writing a fully
+  compliant, bug-free USB 3.0 controller in raw Verilog could take a
+  team of senior engineers a year to do. Instead, Xilinx gives you a
+  ``USB Controller IP.'' You just drop it in, and it instantly works.
+\item
+  Physical Silicon Optimization When you write pure Verilog, it is
+  highly generic. But the physical FPGA board sitting on your desk has
+  highly specific, microscopic components etched into the silicon (like
+  physical DSP multipliers and physical blocks of RAM). Xilinx writes
+  their IPs to explicitly exploit the physical architecture of their
+  specific chips. Their ``Multiplier IP'' will run significantly faster
+  and use less power than a custom multiplier you write yourself,
+  because they know exactly how to route the wires on their own silicon.
+\item
+  Synthesizability (The Simulation vs.~Reality problem) This is why I
+  brought it up regarding your sine wave!
+\end{enumerate}
+
+In Simulation (what we are doing now), Vivado acts like software. It has
+no problem reading the mathematical \$sin() command and drawing a pretty
+graph on your screen.
+
+But when you click Generate Bitstream (Synthesis), Vivado has to turn
+your code into a physical electrical wiring diagram to flash onto the
+board.
+
+A physical FPGA chip does not have a magical math unit that knows what
+\$sin() is.
+
+It will throw an error and say: ``I cannot synthesize this mathematical
+function into physical wires.''
+
+To fix this for hardware, you would use Vivado's Block Memory Generator
+IP. This IP core tells Vivado exactly how to configure the physical RAM
+blocks on your specific board to store those 50 numbers permanently.
+
+Back to our project! Because we are strictly staying in the simulator
+right now to verify that your Time Division Multiplexing logic works, we
+get to use the \$sin() trick to save time and avoid dealing with IPs
+entirely.
+
+If you have that new signal\_generators.v file saved, we just need to
+update your testbench one last time to wire it up so we can see the
+waves on the screen. Are you ready to see the final testbench code? he
+``Generalized Code'' Trade-Off 1. Pure Verilog (The Truly Generalized
+Way) If you write pure Verilog (without the simulation-only \$sin()
+trick), your code is 100\% portable. You can take that exact text file,
+email it to a friend using an Intel FPGA, a Microchip FPGA, or a Xilinx
+FPGA, and it will work perfectly on all of them. To do this for a sine
+wave, you would have to type out the actual hardcoded numbers of the
+wave into a massive case statement. It is bulky, but universally
+compatible.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  IP Cores (The Vendor-Specific Way) If you use a Vivado IP core, your
+  project is now locked into Xilinx hardware. You cannot easily port a
+  Xilinx IP core to an Intel FPGA. However, this is how 99\% of the
+  modern industry operates. Writing bulky, hardcoded math in pure
+  Verilog is considered bad practice because IP cores are
+  hyper-optimized to run incredibly fast on their specific silicon.
+\end{enumerate}
+
+If your guide is evaluating you on standard industry practices for
+Vivado, using an IP is absolutely the right move.
+
+Your Two IP Options for Step 3 If we are moving forward with IP to
+generate your 50 kHz and 10 kHz signals for actual hardware, you have
+two standard choices:
+
+Option A: The Block Memory Generator IP (BRAM) This acts exactly like
+the Verilog ROM we just discussed, but it uses the physical memory
+blocks on the FPGA.
+
+How it works: We write a tiny script in MATLAB or Python to generate a
+text file (called a .coe file) containing the numbers of a perfect sine
+wave. We feed that file into the Vivado IP, and Vivado burns those
+numbers into the board's memory. Your counter from Step 2 just reads
+from it.
+
+Option B: The DDS Compiler IP (Direct Digital Synthesis) This is a
+brilliant piece of Xilinx hardware that mathematically calculates sine
+waves on the fly without needing any external .coe files.
+
+How it works: You drop the IP into your project, type ``50 kHz'' into
+its settings menu, plug in your 100 MHz clock, and it automatically
+spits out a perfect sine wave. It is incredibly common for FPGA
+engineers to spend weeks or even months developing and testing entirely
+in the Vivado simulator before ever plugging a physical board into their
+computer.
+
+How Vivado Fakes the Hardware When you drag a Xilinx IP core (like a
+Block RAM) into your project, Vivado does two things:
+
+For the real board: It generates the physical wiring schematics required
+to program the actual silicon.
+
+For the simulator: It generates a highly accurate, pre-compiled
+``virtual model'' of that silicon.
+
+When you click ``Run Simulation,'' Vivado automatically uses the virtual
+model. It behaves, times, and outputs data exactly like the real chip
+would, meaning you can verify your entire Time Division Multiplexing
+logic from start to finish purely on your screen.
+
+Moving Forward with the BRAM IP Since you are making the professional
+choice to use the Block Memory IP, we need to give that memory some
+data.
+
+Instead of writing a Python or MATLAB script to generate the sine wave
+math, I have done the math for you. We need to create two standard text
+files called .coe (Coefficient) files. Vivado will read these files and
+permanently burn these numbers into your virtual memory block Create the
+50 kHz Data File Open standard Notepad on your computer, paste the
+following text exactly as it appears, and save it as sine\_50k.coe
+anywhere on your computer (your desktop is fine).
+
+Plaintext memory\_initialization\_radix=10;
+memory\_initialization\_vector= 128, 202, 248, 248, 202, 128, 54, 8, 8,
+54; 2. Create the 10 kHz Data File Open a new Notepad file, paste the
+following 50 numbers (which represent one perfect cycle of a 10 kHz
+wave), and save it as sine\_10k.coe.
+
+Plaintext memory\_initialization\_radix=10;
+memory\_initialization\_vector= 128, 144, 159, 175, 189, 202, 214, 225,
+235, 243, 249, 253, 255, 255, 253, 249, 243, 235, 225, 214, 202, 189,
+175, 159, 144, 128, 111, 96, 80, 66, 53, 41, 30, 20, 12, 6, 2, 0, 0, 2,
+6, 12, 20, 30, 41, 53, 66, 80, 96, 111;
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  BRAM uses the Master Counter you just builtBRAM (Transparent): A Block
+  RAM IP is basically just a dumb filing cabinet. It does absolutely
+  nothing until you give it an address. This means you get to plug the
+  master\_counter (that you just spent time perfectly verifying)
+  directly into the BRAM. If the counter says ``5'', BRAM outputs the
+  5th number in your .coe file. It is a direct, 1-to-1 relationship.DDS
+  Compiler (Independent): The DDS IP is highly complex. It has its own
+  internal ``phase accumulator'' (its own internal counter). It does not
+  care about your master\_counter at all. It just constantly spits out a
+  sine wave based on the system clock .2. The Debugging
+  ExperienceDebugging BRAM: If your waveform looks wrong, debugging is
+  incredibly easy. You just look at the simulation, find the exact
+  nanosecond where the data is bad, check what number your master
+  counter is outputting at that exact moment, and compare it to the text
+  in your .coe file.Debugging DDS: The DDS Compiler IP is a ``Black
+  Box.'' Furthermore, Xilinx wraps the DDS IP in an industry-standard
+  communication protocol called AXI4-Stream. This means to even get the
+  data out of the IP, you have to manage handshaking signals (like
+  tvalid and tdata). If the waveform doesn't appear, you won't know if
+  your math is wrong, if the IP configuration is wrong, or if your AXI
+  handshake failed. It introduces a massive layer of complexity.
+\item
+  Industry Reality for RadarYour guide mentioned this is a preliminary
+  radar communication project. In professional, high-end radar systems,
+  engineers do use DDS because they need to generate highly complex,
+  shifting frequencies (chirps) on the fly, which BRAM cannot do
+  dynamically.However, they don't start there. Every hardware engineer
+  learns how to multiplex basic static memory blocks before they tackle
+  AXI-Stream handshaking and DDS compilation.
+\item
+  Find the IP Catalog Look at the very left side of your Vivado window.
+  You will see a column called the Flow Navigator.
+\end{enumerate}
+
+Under the ``Project Manager'' section, click on IP Catalog.
+
+A new window will pop up in the middle of your screen. In its search
+bar, type Block Memory Generator and double-click it when it appears.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  The ``Basic'' Tab A large configuration window will open. This is
+  where we tell the IP exactly how to behave.
+\end{enumerate}
+
+Component Name: Change this at the top to bram\_50k (this makes it easy
+to find later).
+
+Interface Type: Leave this as Native.
+
+Memory Type: Change this from ``Single Port RAM'' to Single Port ROM.
+(ROM stands for Read-Only Memory. Since we only want to read our sine
+wave out of it, not write new data into it, ROM is perfect).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  The ``Port A Options'' Tab Click on the second tab at the top called
+  Port A Options. This is where we tell Vivado the physical size of the
+  memory we need.
+\end{enumerate}
+
+Port A Width: Type 8. (This is because our sine wave values go up to
+255, which fits perfectly in an 8-bit output: {[}7:0{]}).
+
+Port A Depth: Type 10. (This is because your sine\_50k.coe file has
+exactly 10 numbers in it).
+
+Operating Mode: Leave as Read First.
+
+Enable Port Type: Change this to Always Enabled. (This just means we
+don't need a separate ``on/off'' switch for the memory block; it will
+always be ready to read).
+
+Output Registers: Uncheck the box for Primitives Output Register.
+(Vivado normally adds a 2-clock-cycle delay to memory reads. Unchecking
+this makes it a 1-clock-cycle delay, which is much easier to read on a
+waveform).
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{3}
+\tightlist
+\item
+  The ``Other Options'' Tab Click the fourth tab at the top called Other
+  Options. This is where we burn your text file into the silicon.
+\end{enumerate}
+
+Check the box that says Load Init File.
+
+Click the Browse button right next to it.
+
+Find and select the sine\_50k.coe file you saved to your computer
+earlier.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{4}
+\tightlist
+\item
+  Generate! Click the OK button at the very bottom right of the window.
+\end{enumerate}
+
+A small box will pop up asking about ``Generate Output Products''. Just
+click the Generate button.
+
+Vivado will take a few seconds to build the virtual silicon model for
+your memory.Generate the 10 kHz BRAM Go right back into the IP Catalog,
+search for Block Memory Generator again, and set it up almost exactly
+like the first one, but with these two small changes:
+
+Basic Tab: Name it bram\_10k (Memory Type is still Single Port ROM).
+
+Port A Options: Width is still 8, but change the Depth to 50. (Uncheck
+that Primitives Output Register box again).
+
+Other Options: Check Load Init File, and this time, select your
+sine\_10k.coe file.
+
+Click OK and Generate.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  The Verilog Code (Wiring it together) Now that we have these two
+  physical memory chips sitting in our Vivado project, we need to create
+  a Verilog file to wire them to your master\_counter.
+\end{enumerate}
+
+Create a new Design Source file named signal\_generators.v.
+
+Notice how clean this code is! Because the IPs are doing the heavy
+lifting of storing the data, our Verilog code just calculates the looped
+address (master\_count \% 10) and plugs it directly into the addra
+(Address A) pin of the memory chip. The memory chip then spits the sine
+wave out of its douta (Data Out A) pin. Translating ``DC'' to Digital
+Logic In the analog world, ``DC High'' means a flat maximum voltage
+(like 5V), and ``DC Low'' means 0 Volts (Ground).
+
+Because your sine waves from the BRAM are 8-bit signals, we need to
+match that size so your multiplexer doesn't get confused.
+
+DC High: The maximum number an 8-bit signal can hold is all ones
+(11111111), which is exactly 255 in decimal.
+
+DC Low: The minimum number is all zeros (00000000), which is exactly 0
+in decimal.
+
+We do not need an IP core or memory for this. We can just use the assign
+command in Verilog to permanently hardwire these signals to those exact
+numbers.
+
+///////////////SIGNAL GENERATORS//////////////////////////// odule
+signal\_generators( input wire clk, input wire {[}8:0{]} master\_count,
+// The 0-124 count output wire {[}7:0{]} sig\_50k, // Signal 1: 50 kHz
+Sine output wire {[}7:0{]} sig\_10k, // Signal 2: 10 kHz Sine output
+wire {[}7:0{]} dc\_high, // Signal 3: DC High output wire {[}7:0{]}
+dc\_low // Signal 4: DC Low );
+
+\begin{verbatim}
+// Calculate local memory addresses based on the master count
+wire [3:0] addr_10_sample = master_count % 10; // Loops 0 to 9
+wire [5:0] addr_50_sample = master_count % 50; // Loops 0 to 49
+
+// ----------------------------------------------------
+// Plug in Chip 1: The 50 kHz BRAM
+// ----------------------------------------------------
+bram_50k rom_50k_inst (
+    .clka(clk),             
+    .addra(addr_10_sample),  
+    .douta(sig_50k)          
+);
+
+// ----------------------------------------------------
+// Plug in Chip 2: The 10 kHz BRAM
+// ----------------------------------------------------
+bram_10k rom_10k_inst (
+    .clka(clk),              
+    .addra(addr_50_sample),  
+    .douta(sig_10k)          
+);
+
+// ----------------------------------------------------
+// Signals 3 & 4: DC Constants
+// ----------------------------------------------------
+// Hardwire DC High to maximum 8-bit value (255)
+assign dc_high = 8'd255; 
+
+// Hardwire DC Low to minimum 8-bit value (0)
+assign dc_low = 8'd0;    
+\end{verbatim}
+
+endmodule
+\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}\TB\_SOGNAL
+GENERATION\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}
+`timescale 1ns / 1ps
+
+module tb\_signal\_generators();
+
+\begin{verbatim}
+// 1. System Inputs
+reg clk;
+reg rst;
+
+// 2. Internal wires connecting the modules
+wire tick_500k_wire;
+wire [8:0] count; // Based on your update to 499!
+
+// 3. The 4 Outputs we want to verify (plot)
+wire [7:0] sig_50k;
+wire [7:0] sig_10k;
+wire [7:0] dc_high;
+wire [7:0] dc_low;
+
+// ----------------------------------------------------
+// Plug in Module 1: The Tick Generator
+// ----------------------------------------------------
+tick_generator #(.MAX_COUNT(199)) tick_gen_inst (
+    .clk(clk), 
+    .rst(rst), 
+    .tick_500k(tick_500k_wire)
+);
+
+// ----------------------------------------------------
+// Plug in Module 2: The Master Counter
+// ----------------------------------------------------
+master_counter #(.MAX_SAMPLE(499)) counter_inst (
+    .clk(clk), 
+    .rst(rst), 
+    .tick_500k(tick_500k_wire),
+    .count(count)
+);
+
+// ----------------------------------------------------
+// Plug in Module 3: The Signal Generators
+// ----------------------------------------------------
+signal_generators sig_gen_inst (
+    .clk(clk),
+    .master_count(count), 
+    .sig_50k(sig_50k),
+    .sig_10k(sig_10k),
+    .dc_high(dc_high),
+    .dc_low(dc_low)
+);
+
+// ----------------------------------------------------
+// Generate the 100 MHz Clock
+// ----------------------------------------------------
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk; 
+end
+
+// ----------------------------------------------------
+// Test Sequence (Let it run for a while)
+// ----------------------------------------------------
+initial begin
+    rst = 1;
+    #100;
+    rst = 0;
+
+    // Run for enough time to see multiple waves (120,000 ns)
+    #120000; 
+    
+    $finish;
+end
+\end{verbatim}
+
+endmodule
+
+\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash MULTIPLEXER\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}\\
+module multiplexer ( input wire clk, input wire {[}8:0{]} master\_count,
+// The 0 to 499 clock cycle count input wire {[}7:0{]} sig\_50k, input
+wire {[}7:0{]} sig\_10k, input wire {[}7:0{]} dc\_high, input wire
+{[}7:0{]} dc\_low,
+
+\begin{verbatim}
+output reg [7:0] tx_serial // The single serialized output wire!
+\end{verbatim}
+
+);
+
+\begin{verbatim}
+// This block triggers on every single clock tick
+always @(posedge clk) begin
+    
+    // Slot 1: 0 to 199 (200 samples for the 50 kHz wave)
+    if (master_count < 200) begin
+        tx_serial <= sig_50k;
+    end
+    
+    // Slot 2: 200 to 399 (200 samples for the 10 kHz wave)
+    else if (master_count < 400) begin
+        tx_serial <= sig_10k;
+    end
+    
+    // Slot 3: 400 to 439 (40 samples for DC High)
+    else if (master_count < 440) begin
+        tx_serial <= dc_high;
+    end
+    
+    // Slot 4: 440 to 499 (60 samples for DC Low)
+    else begin
+        tx_serial <= dc_low;
+    end
+    
+end
+\end{verbatim}
+
+endmodule
+\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}\TESTEBENCG FOR
+MULTIPLEXER\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}
+`timescale 1ns / 1ps
+
+module tb\_multiplexer();
+
+\begin{verbatim}
+// Inputs to the system
+reg clk;
+reg rst;
+
+// Internal wires connecting the modules
+wire tick_500k_wire;
+wire [8:0] count;
+
+// Wires carrying the data
+wire [7:0] sig_50k;
+wire [7:0] sig_10k;
+wire [7:0] dc_high;
+wire [7:0] dc_low;
+
+// THE FINAL OUTPUT WIRE
+wire [7:0] tx_serial;
+
+// ----------------------------------------------------
+// Module 1: Tick Generator
+// ----------------------------------------------------
+tick_generator #(.MAX_COUNT(199)) tick_gen_inst (
+    .clk(clk),
+    .rst(rst),
+    .tick_500k(tick_500k_wire)
+);
+
+// ----------------------------------------------------
+// Module 2: Master Counter (Updated for 0 to 499)
+// ----------------------------------------------------
+master_counter #(.MAX_SAMPLE(499)) counter_inst (
+    .clk(clk),
+    .rst(rst),
+    .tick_500k(tick_500k_wire),
+    .count(count)
+);
+
+// ----------------------------------------------------
+// Module 3: Signal Generators
+// ----------------------------------------------------
+signal_generators sig_gen_inst (
+    .clk(clk),
+    .master_count(count),
+    .sig_50k(sig_50k),
+    .sig_10k(sig_10k),
+    .dc_high(dc_high),
+    .dc_low(dc_low)
+);
+
+// ----------------------------------------------------
+// Module 4: The Multiplexer
+// ----------------------------------------------------
+multiplexer mux_inst (
+    .clk(clk),
+    .master_count(count),
+    .sig_50k(sig_50k),
+    .sig_10k(sig_10k),
+    .dc_high(dc_high),
+    .dc_low(dc_low),
+    .tx_serial(tx_serial) // The single output!
+);
+
+// Generate our 100 MHz clock
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+
+// Test Sequence
+initial begin
+    rst = 1;
+    #100;
+    rst = 0;
+
+    // One full frame is exactly 1 millisecond (1,000,000 ns).
+    // Let's run the simulation for 1.2 ms (1,200,000 ns) so we can 
+    // watch the frame finish and a new frame begin!
+    #1200000;
+    
+    $finish;
+end
+\end{verbatim}
+
+endmodule Step 2: Run the Simulation and Use the ``Analog Trick''In your
+Vivado Sources window, right-click tb\_multiplexer and select Set as Top
+(if it isn't already bold).Click Run Simulation \$ Run Behavioral
+Simulation.When the black waveform window opens, click the Zoom Fit
+button (the magnifying glass with a square in it).Find the tx\_serial
+signal at the very bottom of the list.Right-click tx\_serial
+\(\rightarrow\) Waveform Style. \$ Analog.Right-click tx\_serial
+\(\rightarrow\) Radix \(\rightarrow\) Unsigned Decimal. Step 3: What You
+Should See (The Verification)If you did everything correctly, you will
+be looking at a single, continuous orange waveform that does exactly
+this:First Section (0 to 0.4 ms): A fast, tight sine wave (the 50 kHz
+signal).Second Section (0.4 ms to 0.8 ms): The wave instantly changes to
+a slower, wider sine wave (the 10 kHz signal).Third Section (0.8 ms to
+0.88 ms): The wave snaps perfectly flat at the very top (DC High /
+255).Fourth Section (0.88 ms to 1.0 ms): The wave drops and snaps
+perfectly flat at the bottom (DC Low / 0).At 1.0 ms: The entire pattern
+instantly loops and starts over with the fast sine wave.
+
+If we changed the transmission time from 0.1 ms to 0.4 ms, shouldn't the
+sine wave need more samples?``The short answer is: No, you do not need
+to change the number of samples in your .coe files or your BRAMs. Here
+is exactly why, and this is a fantastic concept to explain to your guide
+if they ask:1. BRAMs store''Periods'', not ``Frames''Your Block RAM does
+not store a specific time window; it stores exactly one mathematical
+cycle (period) of the sine wave.To draw one full cycle of a 50 kHz wave
+at a 500 kHz sampling rate, you need exactly 10 samples.
+(\(500,000 / 50,000 = 10\)).To draw one full cycle of a 10 kHz wave, you
+need exactly 50 samples. (\(500,000 / 10,000 = 50\)).This is pure
+physics. The size of the wave never changes, regardless of what the
+Multiplexer is doing.2. The Magic of the Modulo (\%) OperatorBecause
+your signal\_generators.v uses the modulo operator (master\_count \% 10
+and master\_count \% 50), it acts like a record player on repeat.In your
+old 4-subframe design: The Multiplexer ``listened'' to the 50 kHz wave
+for 50 samples. Your BRAM just played its 10-sample cycle 5 times before
+the Multiplexer switched away.In your new 1-frame design: The
+Multiplexer ``listens'' to the 50 kHz wave for 200 samples. Your exact
+same BRAM just plays its 10-sample cycle 20 times before switching.You
+don't need a bigger BRAM; you just let the existing one loop longer!3.
+The Total Frame Size Never ChangedEven though we went from 4 subframes
+to 1 single frame, the total length of the cycle is still exactly 1
+millisecond.\(1 \text{ ms} \times 500,000 \text{ samples/second} = \mathbf{500 \text{ total samples}}\).Old
+way: \(125 \text{ samples} \times 4 \text{ subframes} = 500\).New way:
+\(500 \text{ samples} \times 1 \text{ frame} = 500\).Because we updated
+the master\_counter to count from 0 to 499, the timeline is perfectly
+accounted for. The Math: Samples Per CycleTo find out exactly how many
+samples fit into one single wave cycle, you divide your massive system
+clock (the Sampling Rate) by the speed of the wave (the Signal
+Frequency).The formula
+is:\(\text{Samples per Cycle} = \frac{\text{Sampling Rate}}{\text{Signal Frequency}}\)Let's
+plug your exact numbers in:The 50 kHz Wave:
+\(500,000 / 50,000 = \mathbf{10 \text{ samples}}\).The 10 kHz Wave:
+\(500,000 / 10,000 = \mathbf{50 \text{ samples}}\).The Metaphor: The
+High-Speed CameraThink of your 500 kHz sampling rate like a high-speed
+camera taking 500,000 pictures every second.If a racecar (the 50 kHz
+wave) zooms past the camera, the camera might only be fast enough to
+snap 10 pictures before the car crosses the finish line.If a bicycle
+(the 10 kHz wave) slowly rolls past the camera, the camera has plenty of
+time to snap 50 pictures before the bike crosses the same finish
+line.I've built a visualizer below so you can see this physics concept
+in action. Try moving the slider to change the frequency of the wave,
+and watch how the number of ``dots'' (samples) required to draw one full
+cycle changes!
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-8.png}}
+RESULT:
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-9.png}}
+\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}\TETSBENCH\emph{TOP\_LEVEL}\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash\textbackslash{}
+module tb\_top\_level();
+
+\begin{verbatim}
+// 1. System Inputs
+reg clk;
+reg rst;
+
+// 2. Transmitter Wires
+wire tick_500k_wire;
+wire [8:0] count;
+wire [7:0] sig_50k;
+wire [7:0] sig_10k;
+wire [7:0] dc_high;
+wire [7:0] dc_low;
+wire [7:0] tx_serial; // The Multiplexed Output!
+
+// 3. RECEIVER WIRES (The unpacked data)
+wire we_50k_rx;
+wire [7:0] addr_50k_rx;
+wire [7:0] data_50k_rx;
+
+wire we_10k_rx;
+wire [7:0] addr_10k_rx;
+wire [7:0] data_10k_rx;
+
+// ----------------------------------------------------
+// TRANSMITTER MODULES
+// ----------------------------------------------------
+tick_generator #(.MAX_COUNT(199)) tick_gen_inst (
+    .clk(clk), .rst(rst), .tick_500k(tick_500k_wire)
+);
+
+master_counter #(.MAX_SAMPLE(499)) counter_inst (
+    .clk(clk), .rst(rst), .tick_500k(tick_500k_wire), .count(count)
+);
+
+signal_generators sig_gen_inst (
+    .clk(clk), .master_count(count), 
+    .sig_50k(sig_50k), .sig_10k(sig_10k), .dc_high(dc_high), .dc_low(dc_low)
+);
+
+multiplexer mux_inst (
+    .clk(clk), .master_count(count), 
+    .sig_50k(sig_50k), .sig_10k(sig_10k), .dc_high(dc_high), .dc_low(dc_low), 
+    .tx_serial(tx_serial)
+);
+
+// ----------------------------------------------------
+// RECEIVER MODULE (New!)
+// ----------------------------------------------------
+demultiplexer demux_inst (
+    .clk(clk),
+    .rst(rst),
+    .tick_500k(tick_500k_wire), // NEW: Plug in the clock enable wire!
+    .rx_serial(tx_serial), 
+    
+    .we_50k(we_50k_rx),
+    .addr_50k(addr_50k_rx),
+    .data_50k(data_50k_rx),
+    
+    .we_10k(we_10k_rx),
+    .addr_10k(addr_10k_rx),
+    .data_10k(data_10k_rx)
+);
+
+wire [7:0] steady_read_addr;
+
+continuous_reader reader_inst (
+    .clk(clk),
+    .rst(rst),
+    .tick_500k(tick_500k_wire),
+    .read_addr(steady_read_addr) // This address loops 0 to 199 forever
+);
+
+// ----------------------------------------------------
+// RECEIVER PHASE 3: The Memory Tanks (Dual-Port BRAMs)
+// ----------------------------------------------------
+wire [7:0] final_50k_wave;
+wire [7:0] final_10k_wave;
+
+// 50 kHz Receiver Tank
+receiver_bram rx_tank_50k (
+    .clk(clk),
+    .we_a(we_50k_rx),             // Burst Write Enable
+    .addr_a(addr_50k_rx),         // Burst Write Address
+    .data_a(data_50k_rx),         // Burst Data In
+    
+    .addr_b(steady_read_addr),    // Steady Read Address
+    .data_b(final_50k_wave)       // THE FINAL CONTINUOUS OUTPUT!
+);
+
+// 10 kHz Receiver Tank
+receiver_bram rx_tank_10k (
+    .clk(clk),
+    .we_a(we_10k_rx),             // Burst Write Enable
+    .addr_a(addr_10k_rx),         // Burst Write Address
+    .data_a(data_10k_rx),         // Burst Data In
+    
+    .addr_b(steady_read_addr),    // Steady Read Address
+    .data_b(final_10k_wave)       // THE FINAL CONTINUOUS OUTPUT!
+);
+
+// Clock Generation
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+
+// Test Sequence
+initial begin
+    rst = 1;
+    #100;
+    rst = 0;
+    #1200000; // Run for 1.2 ms
+    $finish;
+end
+\end{verbatim}
+
+endmodule First Section (0 to 0.4 ms): A fast, tight sine wave (the 50
+kHz signal).
+
+Second Section (0.4 ms to 0.8 ms): The wave instantly changes to a
+slower, wider sine wave (the 10 kHz signal).
+
+Third Section (0.8 ms to 0.88 ms): The wave snaps perfectly flat at the
+very top (DC High / 255).
+
+Fourth Section (0.88 ms to 1.0 ms): The wave drops and snaps perfectly
+flat at the bottom (DC Low / 0).
+
+At 1.0 ms: The entire pattern instantly loops and starts over with the
+fast sine wave!
+RESULT:\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-10.png}}
+Linear (The Illusion): Vivado draws angled slopes between your data
+points to make the wave look smooth and pretty.Hold (The Reality):
+Vivado stops guessing and draws exactly what the digital pins are doing.
+It holds the voltage flat until the exact nanosecond the next number
+arrives.Digital systems cannot draw smooth curves. They draw steps. What
+you are seeing is a perfect, textbook example of a Zero-Order Hold
+digital waveform!2. The Math is Locked InYou cannot add more samples to
+the .coe file because physics won't let you.Your sampling rate is 500
+kHz, and your wave is 50
+kHz.\(500,000 / 50,000 = 10 \text{ samples}\).Your system physically
+only has enough time to take 10 ``snapshots'' of that fast wave before
+the cycle starts over. Count the ``steps'' on one cycle of your green 50
+kHz wave in that picture---there are exactly 10 steps! It is
+mathematically flawless.3. How this works in the real worldIf you plug
+this FPGA into an oscilloscope tomorrow, the screen will show exactly
+what your Vivado picture shows: a jagged, stair-step wave.To get the
+``smooth'' analog sine wave back, hardware engineers run this jagged
+digital signal through a physical Low-Pass Filter (usually just a simple
+resistor and capacitor). The capacitor absorbs the sharp edges of the
+``stairs'' and smooths it back out into a beautiful curve. 1. Changing
+Signal Frequencies Dynamically: The DDS MethodRight now, your code
+increments the BRAM address by exactly 1 on every sample tick. If you
+want a different frequency, you are stuck generating a brand new .coe
+file.To change the frequency instantly without changing the BRAM, you
+use a technique called Direct Digital Synthesis (DDS) or a Phase
+Accumulator.Instead of stepping through the memory by 1, you step
+through it by a variable called a Phase Tuning Word (\(M\)).The Magic
+Concept: Skipping SamplesImagine your 10 kHz wave has 50 samples stored
+in memory.If your step size (\(M\)) is 1: You read indices 0, 1, 2,
+3\ldots{} You get your original 10 kHz wave.If your step size (\(M\)) is
+2: You skip every other sample and read indices 0, 2, 4, 6\ldots{}
+Because you are racing through the memory twice as fast, your output
+signal instantly doubles to a 20 kHz wave!If your step size (\(M\)) is
+5: You read indices 0, 5, 10, 15\ldots{} The frequency instantly becomes
+50 kHz! Changing the Sampling Frequency (\(f_s\)) DynamicallyRight now,
+your sampling frequency is locked at 500 kHz because your
+tick\_generator.v module has a hardcoded parameter: parameter MAX\_COUNT
+= 199.To change your sampling rate on the fly, you must turn that static
+parameter into a dynamic input wire. To get \(f_s = 500\text{ kHz}\):
+Feed 199 into dynamic\_div\_limit.To get \(f_s = 1\text{ MHz}\): Change
+dynamic\_div\_limit to 99.To get \(f_s = 250\text{ kHz}\): Change
+dynamic\_div\_limit to 399.
+
+Task 1: Prepare Your Meeting Strategy (Do this first!) Don't write any
+more code until you have your presentation notes ready. You want to walk
+into that room looking like a project manager, not just a programmer.
+Open a notepad file and write down these three talking points:
+
+The Milestone Achieved: ``We successfully implemented and verified Case
+1 (1-subframe architecture). The sample distribution math (200, 200, 40,
+60) perfectly aligns between our MATLAB simulation and our Vivado
+hardware layout.''
+
+The Evidence: Have your MATLAB plot window and your Vivado simulation
+window open and minimized on your laptop taskbar. If he asks for proof,
+boom---instant delivery.
+
+The Proactive Next Step: ``Now that the hardcoded baseline is fully
+functional, our immediate next phase is to replace the static signal
+generators with an adaptable architecture.''
+
+Task 2: Take Your First Step Into the DDS Sandbox If you still have the
+energy tonight and want to start experimenting in your new copied
+project, let's talk about how to implement Direct Digital Synthesis
+(DDS).
+
+Before we write code, you need to understand a hidden architectural trap
+that catches 90\% of students.
+
+The Power-of-Two BRAM Trap Right now, your BRAMs have a depth of 10 and
+50 samples. This worked perfectly for your modulo operator (\% 10 and \%
+50) because those numbers match decimal math.
+
+However, a hardware Phase Accumulator is a binary counter (like a 16-bit
+register). It counts up until it hits binary overflow (65535 rolls over
+back to 0).
+
+If you try to map a binary rolling counter to a memory chip that is only
+50 samples deep, the math gets incredibly messy because 50 is not a
+power of two. The wave will glitch every time the counter rolls over!
+
+The Upgrade Plan for your Sandbox: To do true DDS dynamically, the very
+first thing we will eventually need to do in your copied project is:
+
+Regenerate your BRAM IP cores to have a depth that is a power of 2---for
+example, 64 samples or 256 samples.
+
+Create new .coe files with 64 or 256 data points to fill them.
+
+Once the memory is a power of 2, we can drop in the Phase Accumulators,
+and you will be able to change frequencies instantly just by changing a
+single number in your code! FPGAs are built out of thousands of tiny
+binary switches (bits). Because they live in a base-2 world, they handle
+powers of 2 for ``free,'' while odd numbers like 50 require a massive
+amount of extra hardware logic.Here is exactly why a DDS Phase
+Accumulator demands a power-of-2 BRAM depth.1. Natural Binary Rollover
+(The ``Odometer'' Effect)A Phase Accumulator is just a digital register
+(let's say 16 bits wide) that counts up continuously.In binary, when a
+register hits its absolute maximum value, it doesn't crash; it naturally
+rolls over back to 0 on the very next clock cycle.A 16-bit register can
+hold numbers from 0 up to 65,535 (\(2^{16} - 1\)).When it reaches 65,535
+and you add 1, it instantly drops back to 0.This rollover is a perfect
+circle. In hardware, this happens automatically without needing a single
+if statement, comparator, or reset line. The bit overflow is the
+reset.2. Seamless Address TruncationWe don't use all 16 bits of the
+accumulator to address our BRAM because a BRAM with 65,536 depth would
+take up too much space on the FPGA. Instead, we use truncation---we just
+slice off the top few bits to use as the BRAM address.If your BRAM depth
+is a power of 2, like 64 samples (\(2^6\)), mapping the accumulator to
+the BRAM is completely seamless. You just grab the top 6 bits of your
+accumulator and wire them directly to the BRAM's addra port.Because 64
+divides into 65,536 perfectly (exactly 1,024 times), the moment the big
+16-bit accumulator naturally rolls over from 65,535 to 0, those top 6
+bits also naturally snap from 63 to 0. The phase of your wave wraps
+around perfectly from the end of the sine cycle right back to the
+beginning without missing a single beat.What Happens if it is NOT a
+Power of 2? (The 50-Sample Glitch)Let's look at what happens if you try
+to use your current 50-sample BRAM with a standard binary
+accumulator.The number 50 does not divide evenly into 65,536
+(\(65,536 / 50 = 1310.72\)). Because of that decimal remainder, the
+accumulator rollover and the BRAM cycle are completely out of sync.When
+your accumulator reaches 65,535 and snaps back to 0, it thinks it is
+starting a brand new, clean sine wave. But in your 50-sample BRAM, that
+rollover might happen when the BRAM is sitting at index 36 (midway
+through the wave).The output signal will instantly snap from index 36
+down to index 0. This causes a nasty, jagged phase discontinuity (a
+giant glitch in your wave) that will corrupt your signal and ruin your
+multiplexing synchronization. Why the 50 kHz wave MUST have exactly 10
+samplesYou want to generate a 50 kHz wave. This means you need 50,000
+full sine wave cycles to pass by in exactly one second.If your conveyor
+belt moves 500,000 slots a second, and you need to distribute 50,000
+full waves evenly across those slots, how many slots does each
+individual wave
+get?\[\frac{500,000 \text{ slots per second}}{50,000 \text{ waves per second}} = \mathbf{10 \text{ slots per wave}}\]This
+means your sine wave must complete its entire mathematical shape
+(starting at 0, rising to its peak, falling to its trough, and returning
+to 0) in exactly 10 clock ticks. Therefore, your .coe file is physically
+forced to contain exactly 10 numbers. No more, no less.What happens if
+you try to add more samples?Let's say you ignore this math and try to
+make that 50 kHz wave smoother by packing 100 samples into its .coe
+file.The FPGA still drops exactly 1 sample per clock tick onto the
+conveyor belt.It will now take the FPGA 100 clock ticks to read through
+your entire .coe file to complete one single sine wave cycle.Since your
+conveyor belt only has 500,000 slots per second, you can now only fit a
+limited number of cycles into a
+second:\[\frac{500,000 \text{ slots per second}}{100 \text{ slots per wave}} = \mathbf{5,000 \text{ waves per second (5 kHz)}}\]By
+trying to make the wave ``smoother'' with more samples, you accidentally
+turned your 50 kHz wave into a 5 kHz wave! ---The Peculiarity of the
+50-Sample 10 kHz WaveThe exact same law applies to your 10 kHz wave. You
+want 10,000 cycles in one
+second:\[\frac{500,000 \text{ slots per second}}{10,000 \text{ waves per second}} = \mathbf{50 \text{ slots per wave}}\]Because
+a 10 kHz wave is 5 times slower than a 50 kHz wave, it naturally takes 5
+times longer to finish a cycle. Because it has more time, it gets 50
+slots on the conveyor belt, allowing you to use 50 numbers in its .coe
+file.How Direct Digital Synthesis (DDS) Changes This RuleThe reason I
+mentioned upgrading to DDS earlier is because DDS breaks this annoying
+restriction!With DDS, you can put a massive number of samples (like 256)
+into the .coe file to make both waves incredibly smooth. Then, instead
+of reading every single sample, the FPGA uses a math register to skip
+samples on the fly. To make a fast 50 kHz wave, it might read every 5th
+sample. To make a slow 10 kHz wave, it reads every single sample.But for
+your current project, because your counter steps through memory by
+exactly 1 every time, you are locked into this rigid math.
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-11.png}}
+Why do we need BRAMs for the Reconstruction? Think about what happens to
+Channel 1 (the 50 kHz wave) when the clock hits tick 200. The
+multiplexer instantly switches over to Channel 2.
+
+If we just used a normal wire for the output, the 50 kHz channel would
+instantly flatline to zero for the rest of the frame while the 10 kHz
+wave plays. That isn't a continuous wave; it's a broken fragment!
+
+To fix this, we use Dual-Port BRAMs at the receiver:
+
+The Write Port (Fast Burst): When rx\_count is between 0 and 199, the
+receiver rapidly writes the incoming data into the 50 kHz BRAM buffer.
+
+The Read Port (Continuous Output): While the receiver is busy writing to
+other channels for the rest of the frame, a separate, slower circuit
+reads from this BRAM on a loop, smoothing out the time gaps and
+outputting a beautiful, continuous, unchopped wave.
+
+The 8-Bit Rule (\(2^8 = 256\))In the digital world, hardware is
+physically built in groups of 8 wires, known as a byte.If you have 8
+physical pins on a microchip, and each pin can either be a 0 or a 1, the
+total number of unique combinations you can make is exactly 256 (ranging
+from 0 to 255). That {[}7:0{]} means you are using exactly 8 wires.
+
+When you created your DC High signal, you hardcoded it to 8'd255. Why?
+Because 255 is the absolute maximum voltage you can push through an
+8-bit wire.
+
+0 represents the absolute bottom of your wave.
+
+255 represents the absolute peak of your wave.
+
+Therefore, your wave's amplitude (the Y-axis) has exactly 256 possible
+steps.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{2}
+\tightlist
+\item
+  The ``Perfect Square'' BRAM When engineers upgrade a system to Direct
+  Digital Synthesis (DDS), they like to make the math as symmetrical and
+  beautiful as possible.
+\end{enumerate}
+
+If your Y-axis (Amplitude) has 256 steps, it is incredibly
+mathematically elegant to make your X-axis (Time/Memory Depth) exactly
+256 samples long.Vivado's Clocking Wizard is an incredible tool. It uses
+dedicated silicon on the FPGA called an MMCM (Mixed-Mode Clock Manager)
+or a PLL (Phase-Locked Loop) to physically manipulate clock frequencies.
+
+However, there are two massive reasons why we cannot use the Clocking
+Wizard for your 500 kHz sampling rate, and why the tick\_generator we
+built is the industry-standard way to do this.
+
+Reason 1: The Physics of the PLL (It Can't Go That Slow) The MMCMs and
+PLLs inside a Xilinx FPGA are built for high-speed, radio-frequency
+math. They are fantastic at taking a 100 MHz clock and multiplying it to
+200 MHz, or dividing it down to 10 MHz.
+
+However, physical PLL circuits have a minimum frequency limit. For most
+7-Series Xilinx chips (like the Basys 3, Nexys, or Zybo), the absolute
+lowest frequency the Clocking Wizard can physically generate is around
+4.69 MHz.
+
+If you open the Clocking Wizard and type 0.5 MHz (500 kHz) into the
+output frequency box, Vivado will throw an immediate red error. The
+physical silicon loop literally cannot lock onto a wave that slow.
+
+Reason 2: The ``Clock Domain Crossing'' Nightmare Let's pretend for a
+second that the Clocking Wizard could generate a 500 kHz clock. If we
+used it, your FPGA would now have two completely separate
+``heartbeats'':
+
+The 100 MHz Master Clock
+
+The 500 kHz Sampling Clock
+
+Passing data between two different physical clocks is one of the hardest
+things to do in digital design. It is called Clock Domain Crossing
+(CDC). If the 500 kHz multiplexer tries to hand data to a 100 MHz
+transmitter, the signals will crash into each other between clock edges,
+causing something called ``metastability'' (the digital equivalent of a
+massive car crash). You would have to build complex asynchronous FIFOs
+just to pass a single byte of data safely.
+
+The Solution: The ``Clock Enable'' Architecture (What we built) Instead
+of creating a second physical clock, we kept your entire system running
+on the single, safe 100 MHz master clock.
+
+Our tick\_generator.v does not generate a physical clock. It generates a
+Clock Enable (CE) Pulse.
+
+Every module in your design triggers on posedge clk (the 100 MHz clock).
+
+But they only actually do their math when the tick\_500k wire goes HIGH.
+
+That wire only goes HIGH for exactly 10 nanoseconds (one 100 MHz clock
+cycle) every 200 cycles.
+
+Why this is genius: Because everything is still technically triggered by
+the 100 MHz clock, Vivado's router knows exactly how to perfectly align
+all the wires without a single timing error. You get the mathematical
+behavior of a 500 kHz system, with the physical stability of a 100 MHz
+system Your system is running on a 500 kHz sampling tick. If you take
+the inverse of that frequency (1 / 500,000), you get exactly 0.000002
+seconds, which is 2 microseconds.
+
+This means your receiver only ``wakes up'' to do math once every 2 µs.In
+Verilog, whenever you use the non-blocking assignment operator
+(\textless=) inside an always block, the hardware registers the change,
+but it does not physically update the output wire until the very next
+clock tick.
+
+Here is the exact timeline of what happens at that blue cursor line:
+
+At exactly 400.000 µs: The Transmitter's counter hits 200. It instantly
+changes the tx\_serial wire to show the 10 kHz wave.
+
+Also at 400.000 µs: The Receiver's counter (rx\_count) also hits 200.
+The receiver reads its internal if / else statement and realizes, ``Oh!
+The counter is at 200, I need to close the 50k door and open the 10k
+door!''
+
+The Holding Area: Because it is a digital flip-flop, the receiver
+prepares those new we values but holds them in its internal memory.
+
+At exactly 402.000 µs (One sample later): The very next 500 kHz tick
+arrives. The flip-flops release the data, and your we pins physically
+jump on the screen!Right now, the Demultiplexer outputs the 50 kHz data
+in a massive burst for 200 clock ticks, and then the line goes dead for
+300 ticks while it waits for the next frame. You cannot send a dead line
+to a speaker or an oscilloscope.
+
+To fix this, we use a True Dual-Port BRAM. Think of this BRAM like a
+giant water tank.
+
+Port A (The Bucket): This is connected to your Demultiplexer. It
+violently dumps data into the top of the tank in massive, high-speed
+bursts using the we (Write Enable) pins we just verified.
+
+Port B (The Spigot): This is the output port at the bottom of the tank.
+It is completely disconnected from the chaotic timing of the
+Demultiplexer.
+
+Phase 2: The Continuous Read Counter To get a perfect wave out of the
+spigot, we build a brand new, very simple Verilog counter that is
+completely separated from the Demultiplexer.
+
+This counter's only job is to constantly step through Port B of the
+BRAMs at a perfect, steady pace, reading the data back out one sample at
+a time.
+
+Because Port A is always keeping the BRAM filled with fresh data, Port B
+can read from it continuously without ever hitting a ``dead zone.''
+
+This completely eliminates the 300-tick time gap! The digital output is
+now a perfectly steady, uninterrupted 8-bit digital sine wave.
+
+Phase 3: The Physical World (DAC and LPF) Even though you now have a
+continuous stream of numbers coming out of Port B, it is still just
+digital data (8 parallel wires outputting binary numbers from 0 to 255).
+To view this on an oscilloscope as an actual, physical voltage wave, you
+need hardware.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  The Digital-to-Analog Converter (DAC) You will route those 8 output
+  wires to physical pins on your FPGA board. Those pins connect to a DAC
+  chip (or an R-2R resistor ladder). The DAC reads the binary number 255
+  and outputs 3.3 Volts. It reads 0 and outputs 0 Volts.
+\item
+  The Low-Pass Filter (LPF) As we saw in the simulation earlier, digital
+  systems can only output ``stair-step'' waves (Zero-Order Hold). The
+  signal coming out of the DAC will look like sharp, blocky stairs. To
+  get your beautiful analog sine wave back, you pass that voltage
+  through an analog Low-Pass Filter (a simple physical resistor and
+  capacitor on a breadboard). The capacitor absorbs the sharp edges of
+  the digital stairs, perfectly smoothing them out into the original 50
+  kHz and 10 kHz analog sine waves! Create the Receiver Memory (The
+  Water Tank) Instead of clicking through Vivado menus, we will write a
+  tiny Verilog file that acts as a True Dual-Port Memory chip.
+\end{enumerate}
+
+Port A will be the ``Bucket'' dumping your demultiplexer data in.
+
+Port B will be the ``Spigot'' letting the data drain out. odule
+demultiplexer ( input wire clk, input wire rst, input wire tick\_500k,
+// NEW: The 500 kHz speed limit! input wire {[}7:0{]} rx\_serial,
+
+\begin{verbatim}
+output reg we_50k,            
+output reg [7:0] addr_50k,    
+output reg [7:0] data_50k,    
+
+output reg we_10k,
+output reg [7:0] addr_10k,
+output reg [7:0] data_10k
+\end{verbatim}
+
+);
+
+\begin{verbatim}
+reg [8:0] rx_count;
+reg [7:0] prev_rx; 
+
+always @(posedge clk) begin
+    if (rst) begin
+        rx_count <= 0;
+        prev_rx <= 0;
+        we_50k <= 0;
+        we_10k <= 0;
+    end 
+    // NEW: Only run the logic when the 500k tick fires!
+    else if (tick_500k) begin 
+        
+        // ----------------------------------------------------
+        // 1. THE DETECTIVE (Find the falling edge)
+        // ----------------------------------------------------
+        prev_rx <= rx_serial; 
+        
+        if (prev_rx == 255 && rx_serial == 0) begin
+            rx_count <= 440;
+        end 
+        else if (rx_count == 499) begin
+            rx_count <= 0; 
+        end 
+        else begin
+            rx_count <= rx_count + 1; 
+        end
+
+        // ----------------------------------------------------
+        // 2. THE ROUTER (Sort the data into the BRAMs)
+        // ----------------------------------------------------
+        if (rx_count < 200) begin
+            we_50k <= 1;                  
+            addr_50k <= rx_count[7:0];    
+            data_50k <= rx_serial;        
+            we_10k <= 0;                  
+        end
+        else if (rx_count >= 200 && rx_count < 400) begin
+            we_10k <= 1;                  
+            addr_10k <= (rx_count - 200); 
+            data_10k <= rx_serial;        
+            we_50k <= 0;                  
+        end
+        else begin
+            we_50k <= 0;
+            we_10k <= 0;
+        end
+    end
+end
+\end{verbatim}
+
+endmodule Create a new file called receiver\_bram.v
+
+`timescale 1ns / 1ps
+
+module receiver\_bram ( input wire clk,
+
+\begin{verbatim}
+// PORT A: The Demultiplexer Input (Fast Bursts)
+input wire we_a,
+input wire [7:0] addr_a,
+input wire [7:0] data_a,
+
+// PORT B: The Continuous Output (Steady Stream)
+input wire [7:0] addr_b,
+output reg [7:0] data_b
+\end{verbatim}
+
+);
+
+\begin{verbatim}
+// Create exactly 256 slots of 8-bit memory
+reg [7:0] memory [0:255]; 
+
+// --------------------------------------------------------
+// PRESENTATION FIX: Initialize the memory to zero!
+// --------------------------------------------------------
+integer i;
+initial begin
+    for (i = 0; i < 256; i = i + 1) begin
+        memory[i] = 8'd0; // Fill the tank with zeros at startup
+    end
+end
+
+// --------------------------------------------------------
+// Normal BRAM Logic
+// --------------------------------------------------------
+always @(posedge clk) begin
+    // If the Demux bouncer says open the door, save the data!
+    if (we_a) begin
+        memory[addr_a] <= data_a;
+    end
+    
+    // Port B is ALWAYS open and ALWAYS reading!
+    data_b <= memory[addr_b]; 
+end
+\end{verbatim}
+
+endmodule\\
+Your Demultiplexer saves exactly 200 samples of the 50 kHz wave into the
+BRAM before the line goes dead. If we just tell our reader to play those
+200 samples on an endless loop at the 500 kHz sampling rate, it will
+perfectly bridge the ``dead zone'' gap!
+
+Create a new file called continuous\_reader.v `timescale 1ns / 1ps
+
+module continuous\_reader ( input wire clk, input wire rst, input wire
+tick\_500k, output reg {[}7:0{]} read\_addr );
+
+\begin{verbatim}
+always @(posedge clk) begin
+    if (rst) begin
+        read_addr <= 0;
+    end else if (tick_500k) begin
+        // Count from 0 to 199, then instantly loop back!
+        if (read_addr == 199) begin
+            read_addr <= 0;
+        end else begin
+            read_addr <= read_addr + 1;
+        end
+    end
+end
+\end{verbatim}
+
+endmodule t feels like something is broken, but I promise you, it is
+working exactly as it should. The reason you cannot get a smooth curve
+directly out of your FPGA is because you are running headfirst into the
+fundamental laws of digital physics.
+
+The Reality of Digital Hardware FPGAs, microprocessors, and computers do
+not understand ``curves.'' They only understand two concepts: Discrete
+Time (clock ticks) and Discrete Values (binary numbers).
+
+Discrete Time: Your system only updates once every 2 microseconds (the
+500 kHz sampling rate). What happens between those ticks? Nothing. The
+FPGA literally stops doing math and waits.
+
+Zero-Order Hold: Because the FPGA doesn't calculate the ``in-between''
+values, the output pins just hold the last known voltage perfectly flat
+until the next tick arrives.
+
+If it outputs 189, the voltage stays completely flat at 189 for 2
+microseconds, and then instantly snaps up to 248 on the next tick. It
+cannot draw a diagonal line to connect them because that would require
+an infinite number of calculations between the ticks!
+
+The Analog Rescue (The Filter) To get your smooth wave back, you have to
+cross the border from the Digital World back into the Analog World.
+
+Tomorrow, when you plug your FPGA into a real oscilloscope, you won't
+plug it in directly. You will pass it through an analog Low-Pass Filter
+(LPF)---usually just a physical resistor and a capacitor.
+
+Think of the capacitor as a shock absorber for voltage. When the digital
+wave violently snaps up a step, the capacitor resists that sudden change
+and forces the voltage to gracefully slide up instead. When the digital
+wave violently drops, the capacitor slowly releases its energy, creating
+a smooth downward slope.
+
+That physical capacitor literally ``erases'' the sharp digital corners,
+leaving behind nothing but the pure, smooth sine wave you originally
+calculated.
+
+I've built a simulator below so you can actually see this physics in
+action. Set the samples to 10 (which matches the math for your 50 kHz
+wave), and then turn on the Low-Pass Filter to see how physical hardware
+rescues your digital signal!
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-12.png}}
+The absolute fundamental problem behind all of this is that computers
+cannot comprehend infinity. The real, physical world (the Analog world)
+is infinite and continuous. A true 50 kHz sine wave---like a sound wave
+traveling through the air or a radio wave bouncing off a
+satellite---does not have steps. It smoothly glides through an infinite
+number of points in time, and an infinite number of voltage values.
+
+An FPGA is a digital machine. It has finite memory (like your 256-slot
+BRAM) and finite speed (like your 500 kHz clock). Because the digital
+world cannot store or process infinity, it is forced to ``chop'' the
+analog wave into a rigid, finite grid.
+
+This chopping happens in two directions, creating the two physical
+limitations you are seeing on your screen:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Chopping Time (The X-Axis Limit) Your system's ``heartbeat'' is 500
+  kHz, meaning it ticks exactly once every 2 microseconds.
+\end{enumerate}
+
+The Problem: Time doesn't stop between those ticks. The real world keeps
+moving from 0.0 µs, to 0.1 µs, to 0.5 µs. But your FPGA is entirely
+blind to that. It can only take a snapshot at exactly 0.0 µs, and its
+next snapshot isn't until exactly 2.0 µs.
+
+Because it has absolutely no idea what the wave is supposed to be doing
+during the 1.99 µs in between, it defaults to the safest option: it just
+holds the voltage flat. This is the Zero-Order Hold that creates the
+flat ``treads'' of the staircase.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  Chopping Amplitude (The Y-Axis Limit) Your system uses 8-bit wires,
+  meaning it can only express exactly 256 voltage levels (from 0 to
+  255).
+\end{enumerate}
+
+The Problem: What if the pure mathematical math says the wave is
+currently at exactly 189.734? Your FPGA cannot output a decimal. It is
+forced to round up or down to the nearest whole number on its 256-step
+ladder.
+
+This forced rounding is called Quantization Error, and it creates the
+sharp, vertical ``risers'' of the staircase.
+
+The Mosaic Analogy Think of the real analog wave like a painting: the
+artist can smoothly blend colors infinitely across the canvas. Think of
+your digital FPGA like a mosaic artist: they are forced to build that
+same picture using rigid, square, 8-bit tiles.
+
+No matter how tiny you make the tiles (by increasing your sample rate or
+your bit-depth), if you zoom in close enough, you will always see the
+squares.
+
+The blocky wave you saw in Vivado today isn't a glitch; it is an honest,
+mathematically perfect picture of the digital mosaic you built. The
+physical Low-Pass Filter you use tomorrow will act like a blurring tool,
+melting those rigid digital tiles back into a smooth, analog reality!
+
+Do you feel fully equipped to explain the difference between the digital
+Vivado output and the final physical oscilloscope output .\\
+\pandocbounded{\includegraphics[keepaspectratio,alt={alt text}]{image-13.png}}
+
+\end{document}

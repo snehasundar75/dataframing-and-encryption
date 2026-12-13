@@ -1,0 +1,37 @@
+load train.mat; 
+% 2. Resample from its native rate (Fs) to your 500 kHz hardware clock
+audio_500k = resample(y, 500000, Fs);
+t = (0:length(audio_500k)-1)' * 2e-6;
+% 4. Combine into a matrix for the Simulink Workspace block
+sim_audio_data = [t, audio_500k];
+disp('done');
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+if exist('out', 'var') && isprop(out, 'encrypted_audio_sim')
+    raw_noise = out.encrypted_audio_sim;
+elseif exist('encrypted_audio_sim', 'var')
+    raw_noise = encrypted_audio_sim;
+else
+    error('error');
+end
+
+if isobject(raw_noise) || isstruct(raw_noise)
+    raw_noise = raw_noise.Data;
+end
+% 2. Downsample from 500 kHz to 48 kHz
+playable_noise = resample(double(raw_noise), 48000, 500000);
+disp('Playing');
+sound(playable_noise, 48000);
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+if exist('out', 'var')
+    raw_audio = out.audio_out_sim;
+else
+    raw_audio = audio_out_sim;
+end
+
+if isobject(raw_audio) || isstruct(raw_audio)
+    raw_audio = raw_audio.Data;
+end
+playable_audio = resample(double(raw_audio), 48000, 500000);
+disp('Playing Decrypted Train Whistle...');
+sound(playable_audio, 48000);

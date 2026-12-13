@@ -1,0 +1,185 @@
+{
+  "design": {
+    "design_info": {
+      "boundary_crc": "0x50EA380176BBB3C3",
+      "device": "xc7z010iclg225-1L",
+      "gen_directory": "../../../../project_3.gen/sources_1/bd/dds_signal_generator",
+      "name": "dds_signal_generator",
+      "rev_ctrl_bd_flag": "RevCtrlBdOff",
+      "synth_flow_mode": "Hierarchical",
+      "tool_version": "2023.2",
+      "validated": "true"
+    },
+    "design_tree": {
+      "dds_compiler_0": "",
+      "dds_compiler_1": ""
+    },
+    "ports": {
+      "clk": {
+        "type": "clk",
+        "direction": "I",
+        "parameters": {
+          "CLK_DOMAIN": {
+            "value": "dds_signal_generator_aclk_0",
+            "value_src": "default"
+          },
+          "FREQ_HZ": {
+            "value": "100000000",
+            "value_src": "default"
+          },
+          "FREQ_TOLERANCE_HZ": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "INSERT_VIP": {
+            "value": "0",
+            "value_src": "default"
+          },
+          "PHASE": {
+            "value": "0.0",
+            "value_src": "default"
+          }
+        }
+      },
+      "tick_500k": {
+        "type": "ce",
+        "direction": "I",
+        "parameters": {
+          "POLARITY": {
+            "value": "ACTIVE_HIGH"
+          }
+        }
+      },
+      "sig_10k": {
+        "direction": "O",
+        "left": "7",
+        "right": "0"
+      },
+      "sig_50k": {
+        "direction": "O",
+        "left": "7",
+        "right": "0"
+      }
+    },
+    "components": {
+      "dds_compiler_0": {
+        "vlnv": "xilinx.com:ip:dds_compiler:6.0",
+        "ip_revision": "23",
+        "xci_name": "dds_signal_generator_dds_compiler_0_0",
+        "xci_path": "ip\\dds_signal_generator_dds_compiler_0_0\\dds_signal_generator_dds_compiler_0_0.xci",
+        "inst_hier_path": "dds_compiler_0",
+        "parameters": {
+          "DDS_Clock_Rate": {
+            "value": "0.5"
+          },
+          "Frequency_Resolution": {
+            "value": "1000"
+          },
+          "Has_ACLKEN": {
+            "value": "true"
+          },
+          "Has_Phase_Out": {
+            "value": "false"
+          },
+          "M_DATA_Has_TUSER": {
+            "value": "Not_Required"
+          },
+          "Noise_Shaping": {
+            "value": "Auto"
+          },
+          "Output_Frequency1": {
+            "value": "0.05"
+          },
+          "Output_Selection": {
+            "value": "Sine"
+          },
+          "Output_Width": {
+            "value": "8"
+          },
+          "PINC1": {
+            "value": "110011"
+          },
+          "Phase_Width": {
+            "value": "9"
+          },
+          "Spurious_Free_Dynamic_Range": {
+            "value": "48"
+          }
+        }
+      },
+      "dds_compiler_1": {
+        "vlnv": "xilinx.com:ip:dds_compiler:6.0",
+        "ip_revision": "23",
+        "xci_name": "dds_signal_generator_dds_compiler_1_0",
+        "xci_path": "ip\\dds_signal_generator_dds_compiler_1_0\\dds_signal_generator_dds_compiler_1_0.xci",
+        "inst_hier_path": "dds_compiler_1",
+        "parameters": {
+          "DDS_Clock_Rate": {
+            "value": "0.5"
+          },
+          "Frequency_Resolution": {
+            "value": "1000"
+          },
+          "Has_ACLKEN": {
+            "value": "true"
+          },
+          "Has_Phase_Out": {
+            "value": "false"
+          },
+          "M_DATA_Has_TUSER": {
+            "value": "Not_Required"
+          },
+          "Noise_Shaping": {
+            "value": "Auto"
+          },
+          "Output_Frequency1": {
+            "value": "0.01"
+          },
+          "Output_Selection": {
+            "value": "Sine"
+          },
+          "Output_Width": {
+            "value": "8"
+          },
+          "PINC1": {
+            "value": "1010"
+          },
+          "Phase_Width": {
+            "value": "9"
+          },
+          "Spurious_Free_Dynamic_Range": {
+            "value": "48"
+          }
+        }
+      }
+    },
+    "nets": {
+      "aclk_0_1": {
+        "ports": [
+          "clk",
+          "dds_compiler_0/aclk",
+          "dds_compiler_1/aclk"
+        ]
+      },
+      "aclken_0_1": {
+        "ports": [
+          "tick_500k",
+          "dds_compiler_0/aclken",
+          "dds_compiler_1/aclken"
+        ]
+      },
+      "dds_compiler_0_m_axis_data_tdata": {
+        "ports": [
+          "dds_compiler_0/m_axis_data_tdata",
+          "sig_50k"
+        ]
+      },
+      "dds_compiler_1_m_axis_data_tdata": {
+        "ports": [
+          "dds_compiler_1/m_axis_data_tdata",
+          "sig_10k"
+        ]
+      }
+    }
+  }
+}

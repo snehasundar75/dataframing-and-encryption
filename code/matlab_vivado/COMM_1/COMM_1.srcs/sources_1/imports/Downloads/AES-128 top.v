@@ -1,0 +1,66 @@
+
+
+module aes_128 (
+    input  wire         clk,
+    input  wire         rst,
+    input  wire         start,
+    input  wire [127:0] plaintext,
+    input  wire [127:0] key,
+    input  wire         encrypt,   
+    output reg  [127:0] ciphertext,
+    output reg         done
+);
+    reg  [3:0]   round;
+    reg  [127:0] state;
+    reg          busy;
+
+    // All round keys: 11 x 128 bits = 1408 bits
+    wire [1407:0] round_keys;
+    reg  [127:0]  round_key;
+
+    wire [127:0] sub_bytes_out, shift_rows_out, mix_columns_out;
+
+  
+    key_expansion key_exp (
+        .key       (key),
+        .round_keys(round_keys)
+    );
+
+    // steps fr aes encryption
+    sub_bytes    sb  (.in(state),         .out(sub_bytes_out));
+    shift_rows   sr  (.in(sub_bytes_out),  .out(shift_rows_out));
+    mix_columns  mc  (.in(shift_rows_out), .out(mix_columns_out));
+
+
+    // Round-key selection 
+    always @(*) begin
+        round_key = round_keys[1407 - round*128 -: 128];
+    end
+
+    // (Encryption Only)
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            round      <= 0;
+            state      <= 0;
+            ciphertext <= 0;
+            done       <= 0;
+            busy       <= 0;
+        end else if (start && !busy) begin
+            busy  <= 1;
+            done  <= 0;
+            round <= 1;
+            state <= plaintext ^ round_keys[1407 -: 128];
+            
+        end else if (busy && round < 10) begin
+            state <= mix_columns_out ^ round_key;
+            round <= round + 1;
+            
+        end else if (busy && round == 10) begin
+            ciphertext <= shift_rows_out ^ round_key;
+            busy  <= 0;
+            done  <= 1;
+            round <= 0;
+        end
+    end
+endmodule
+

@@ -1,0 +1,54 @@
+{
+   "ActiveEmotionalView":"Default View",
+   "Default View_ScaleFactor":"0.357731",
+   "Default View_TopLeft":"-674,-1325",
+   "ExpandedHierarchyInLayout":"",
+   "guistr":"# # String gsaved with Nlview 7.5.8 2022-09-21 7111 VDI=41 GEI=38 GUI=JA:10.0
+#  -string -flagsOSRD
+preplace port port-id_clk -pg 1 -lvl 0 -x -40 -y -330 -defaultsOSRD
+preplace port port-id_tick_500k -pg 1 -lvl 0 -x -40 -y -210 -defaultsOSRD
+preplace port port-id_rst -pg 1 -lvl 0 -x -40 -y -110 -defaultsOSRD
+preplace port port-id_tick_2m -pg 1 -lvl 0 -x -40 -y -50 -defaultsOSRD
+preplace portBus sig_50k -pg 1 -lvl 1 -x 650 -y -970 -defaultsOSRD -top
+preplace portBus sig_10k -pg 1 -lvl 1 -x 550 -y -970 -defaultsOSRD -top
+preplace inst dds_50k -pg 1 -lvl 1 -x 680 -y -160 -defaultsOSRD
+preplace inst dds_10k -pg 1 -lvl 1 -x 680 -y -370 -defaultsOSRD
+preplace inst axis_data_fifo_0 -pg 1 -lvl 4 -x 1650 -y -450 -defaultsOSRD
+preplace inst axis_data_fifo_1 -pg 1 -lvl 4 -x 1650 -y -150 -defaultsOSRD
+preplace inst axis_data_fifo_2 -pg 1 -lvl 4 -x 1650 -y -720 -defaultsOSRD
+preplace inst xlconstant_0 -pg 1 -lvl 1 -x 680 -y 0 -defaultsOSRD
+preplace inst xlconstant_1 -pg 1 -lvl 1 -x 680 -y 120 -defaultsOSRD
+preplace inst axis_data_fifo_3 -pg 1 -lvl 4 -x 1650 -y 90 -defaultsOSRD
+preplace inst aes_ctr_wrapper_0 -pg 1 -lvl 2 -x 1020 -y -660 -defaultsOSRD
+preplace inst aes_ctr_wrapper_1 -pg 1 -lvl 2 -x 1020 -y -430 -defaultsOSRD
+preplace inst aes_ctr_wrapper_2 -pg 1 -lvl 2 -x 1020 -y -130 -defaultsOSRD
+preplace inst aes_ctr_wrapper_3 -pg 1 -lvl 2 -x 1020 -y 60 -defaultsOSRD
+preplace inst multiplexer_0 -pg 1 -lvl 6 -x 2180 -y -360 -defaultsOSRD
+preplace inst xlconstant_2 -pg 1 -lvl 5 -x 1920 -y 10 -defaultsOSRD
+preplace inst util_vector_logic_0 -pg 1 -lvl 3 -x 1310 -y -40 -defaultsOSRD
+preplace inst demultiplexer_0 -pg 1 -lvl 7 -x 2620 -y -380 -defaultsOSRD
+preplace netloc Net 1 0 7 520 -450 860 -530 N -530 1490 -600 N -600 2050 -520 2350
+preplace netloc dds_10k_m_axis_data_tdata 1 1 1 820 -950n
+preplace netloc dds_50k_m_axis_data_tdata 1 1 1 830 -960n
+preplace netloc xlconstant_0_dout 1 1 1 850 -100n
+preplace netloc xlconstant_1_dout 1 1 1 820 90n
+preplace netloc rst_1 1 0 7 -20J -80 870 -520 1170 -580 N -580 N -580 2030 -500 2330
+preplace netloc tick_2m_1 1 0 7 -10J -570 NJ -570 N -570 N -570 N -570 2010 -490 2320
+preplace netloc aes_ctr_wrapper_0_stream_out 1 2 2 1170 -760 N
+preplace netloc aes_ctr_wrapper_1_stream_out 1 2 2 N -430 1450
+preplace netloc aes_ctr_wrapper_2_stream_out 1 2 2 N -130 1450
+preplace netloc aes_ctr_wrapper_3_stream_out 1 2 2 1170 50 N
+preplace netloc axis_data_fifo_2_m_axis_tdata 1 4 2 N -730 2020
+preplace netloc axis_data_fifo_0_m_axis_tdata 1 4 2 N -460 2000
+preplace netloc axis_data_fifo_1_m_axis_tdata 1 4 2 N -160 2000
+preplace netloc axis_data_fifo_3_m_axis_tdata 1 4 2 1820 -150 2050
+preplace netloc xlconstant_2_dout 1 4 2 1810 70 2000
+preplace netloc Net1 1 0 7 510 -460 840 -750 N -750 1470 -590 N -590 2040 -510 2340
+preplace netloc Net2 1 3 1 1490 -680n
+preplace netloc util_vector_logic_0_Res 1 3 1 1480 -700n
+preplace netloc multiplexer_0_tx_serial 1 6 1 2310 -360n
+levelinfo -pg 1 -40 680 1020 1310 1650 1920 2180 2620 2780
+pagesize -pg 1 -db -bbox -sgen -160 -1090 2780 280
+"
+}
+0

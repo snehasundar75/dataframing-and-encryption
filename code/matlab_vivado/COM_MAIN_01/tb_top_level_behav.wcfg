@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_top_level_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_top_level" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="0.000000 us"></ZoomStartTime>
+      <ZoomEndTime time="2,738.843688 us"></ZoomEndTime>
+      <Cursor1Time time="1.000000 us"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="73"></NameColumnWidth>
+      <ValueColumnWidth column_width="72"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="22" />
+   <wvobject fp_name="/tb_top_level/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/tick_500k_wire" type="logic">
+      <obj_property name="ElementShortName">tick_500k_wire</obj_property>
+      <obj_property name="ObjectShortName">tick_500k_wire</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/sig_50k_wire" type="array">
+      <obj_property name="ElementShortName">sig_50k_wire[7:0]</obj_property>
+      <obj_property name="ObjectShortName">sig_50k_wire[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/sig_10k_wire" type="array">
+      <obj_property name="ElementShortName">sig_10k_wire[7:0]</obj_property>
+      <obj_property name="ObjectShortName">sig_10k_wire[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/dc_high_wire" type="array">
+      <obj_property name="ElementShortName">dc_high_wire[7:0]</obj_property>
+      <obj_property name="ObjectShortName">dc_high_wire[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/dc_low_wire" type="array">
+      <obj_property name="ElementShortName">dc_low_wire[7:0]</obj_property>
+      <obj_property name="ObjectShortName">dc_low_wire[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_50k_wave" type="array">
+      <obj_property name="ElementShortName">final_50k_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_50k_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_10k_wave" type="array">
+      <obj_property name="ElementShortName">final_10k_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_10k_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_dc_high_wave" type="array">
+      <obj_property name="ElementShortName">final_dc_high_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_dc_high_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_dc_low_wave" type="array">
+      <obj_property name="ElementShortName">final_dc_low_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_dc_low_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/tick_500k_d1" type="logic">
+      <obj_property name="ElementShortName">tick_500k_d1</obj_property>
+      <obj_property name="ObjectShortName">tick_500k_d1</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/i" type="array">
+      <obj_property name="ElementShortName">i[31:0]</obj_property>
+      <obj_property name="ObjectShortName">i[31:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/file_id" type="array">
+      <obj_property name="ElementShortName">file_id[31:0]</obj_property>
+      <obj_property name="ObjectShortName">file_id[31:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/time_us" type="other">
+      <obj_property name="ElementShortName">time_us</obj_property>
+      <obj_property name="ObjectShortName">time_us</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/error_50k" type="array">
+      <obj_property name="ElementShortName">error_50k[7:0]</obj_property>
+      <obj_property name="ObjectShortName">error_50k[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/error_10k" type="array">
+      <obj_property name="ElementShortName">error_10k[7:0]</obj_property>
+      <obj_property name="ObjectShortName">error_10k[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/error_dc_high" type="array">
+      <obj_property name="ElementShortName">error_dc_high[7:0]</obj_property>
+      <obj_property name="ObjectShortName">error_dc_high[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/error_dc_low" type="array">
+      <obj_property name="ElementShortName">error_dc_low[7:0]</obj_property>
+      <obj_property name="ObjectShortName">error_dc_low[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/uut/tx_serial_plain" type="array">
+      <obj_property name="ElementShortName">tx_serial_plain[7:0]</obj_property>
+      <obj_property name="ObjectShortName">tx_serial_plain[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/uut/tx_serial_encrypted" type="array">
+      <obj_property name="ElementShortName">tx_serial_encrypted[7:0]</obj_property>
+      <obj_property name="ObjectShortName">tx_serial_encrypted[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/uut/rx_serial_decrypted" type="array">
+      <obj_property name="ElementShortName">rx_serial_decrypted[7:0]</obj_property>
+      <obj_property name="ObjectShortName">rx_serial_decrypted[7:0]</obj_property>
+   </wvobject>
+</wave_config>

@@ -1,0 +1,27 @@
+﻿# Exceeds GitHub 100 MB file size limit (179.9 MB)
+code/MATLAB/Aes_simulink.fig
+
+# Simulink / MATLAB generated cache
+*.slxc
+slprj/
+
+# Vivado generated build, cache & log files
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+.Xil/
+hs_err_pid*.log
+vivado*.log
+vivado*.jou
+vivado*.str
+*.backup.log
+*.backup.jou
+
+# OS / Editor junk
+desktop.ini
+Thumbs.db
+.DS_Store
+~$*

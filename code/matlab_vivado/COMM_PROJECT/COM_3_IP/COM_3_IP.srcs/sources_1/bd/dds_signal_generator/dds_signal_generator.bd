@@ -1,0 +1,699 @@
+{
+  "design": {
+    "design_info": {
+      "boundary_crc": "0x50EA38015D5A3DBF",
+      "device": "xc7z010iclg225-1L",
+      "gen_directory": "../../../../COM_3_IP.gen/sources_1/bd/dds_signal_generator",
+      "name": "dds_signal_generator",
+      "rev_ctrl_bd_flag": "RevCtrlBdOff",
+      "synth_flow_mode": "Hierarchical",
+      "tool_version": "2023.2"
+    },
+    "design_tree": {
+      "dds_50k": "",
+      "dds_10k": "",
+      "axis_data_fifo_0": "",
+      "axis_data_fifo_1": "",
+      "axis_data_fifo_2": "",
+      "xlconstant_0": "",
+      "xlconstant_1": "",
+      "axis_data_fifo_3": "",
+      "aes_ctr_wrapper_0": "",
+      "aes_ctr_wrapper_1": "",
+      "aes_ctr_wrapper_2": "",
+      "aes_ctr_wrapper_3": "",
+      "multiplexer_0": "",
+      "xlconstant_2": "",
+      "util_vector_logic_0": "",
+      "demultiplexer_0": ""
+    },
+    "ports": {
+      "sig_50k": {
+        "direction": "O",
+        "left": "7",
+        "right": "0"
+      },
+      "sig_10k": {
+        "direction": "O",
+        "left": "7",
+        "right": "0"
+      },
+      "clk": {
+        "direction": "I"
+      },
+      "tick_500k": {
+        "direction": "I"
+      },
+      "rst": {
+        "type": "rst",
+        "direction": "I",
+        "parameters": {
+          "POLARITY": {
+            "value": "ACTIVE_HIGH"
+          }
+        }
+      },
+      "tick_2m": {
+        "type": "ce",
+        "direction": "I"
+      }
+    },
+    "components": {
+      "dds_50k": {
+        "vlnv": "xilinx.com:ip:dds_compiler:6.0",
+        "ip_revision": "23",
+        "xci_name": "dds_signal_generator_dds_compiler_0_0",
+        "xci_path": "ip\\dds_signal_generator_dds_compiler_0_0\\dds_signal_generator_dds_compiler_0_0.xci",
+        "inst_hier_path": "dds_50k",
+        "parameters": {
+          "DDS_Clock_Rate": {
+            "value": "0.5"
+          },
+          "Frequency_Resolution": {
+            "value": "1000"
+          },
+          "Has_ACLKEN": {
+            "value": "true"
+          },
+          "Has_Phase_Out": {
+            "value": "false"
+          },
+          "M_DATA_Has_TUSER": {
+            "value": "Not_Required"
+          },
+          "Noise_Shaping": {
+            "value": "Auto"
+          },
+          "Output_Frequency1": {
+            "value": "0.05"
+          },
+          "Output_Selection": {
+            "value": "Sine"
+          },
+          "Output_Width": {
+            "value": "8"
+          },
+          "PINC1": {
+            "value": "110011"
+          },
+          "Phase_Width": {
+            "value": "9"
+          },
+          "Spurious_Free_Dynamic_Range": {
+            "value": "48"
+          }
+        }
+      },
+      "dds_10k": {
+        "vlnv": "xilinx.com:ip:dds_compiler:6.0",
+        "ip_revision": "23",
+        "xci_name": "dds_signal_generator_dds_compiler_1_0",
+        "xci_path": "ip\\dds_signal_generator_dds_compiler_1_0\\dds_signal_generator_dds_compiler_1_0.xci",
+        "inst_hier_path": "dds_10k",
+        "parameters": {
+          "DDS_Clock_Rate": {
+            "value": "0.5"
+          },
+          "Frequency_Resolution": {
+            "value": "1000"
+          },
+          "Has_ACLKEN": {
+            "value": "true"
+          },
+          "Has_Phase_Out": {
+            "value": "false"
+          },
+          "M_DATA_Has_TUSER": {
+            "value": "Not_Required"
+          },
+          "Noise_Shaping": {
+            "value": "Auto"
+          },
+          "Output_Frequency1": {
+            "value": "0.01"
+          },
+          "Output_Selection": {
+            "value": "Sine"
+          },
+          "Output_Width": {
+            "value": "8"
+          },
+          "PINC1": {
+            "value": "1010"
+          },
+          "Phase_Width": {
+            "value": "9"
+          },
+          "Spurious_Free_Dynamic_Range": {
+            "value": "48"
+          }
+        }
+      },
+      "axis_data_fifo_0": {
+        "vlnv": "xilinx.com:ip:axis_data_fifo:2.0",
+        "ip_revision": "11",
+        "xci_name": "dds_signal_generator_axis_data_fifo_0_1",
+        "xci_path": "ip\\dds_signal_generator_axis_data_fifo_0_1\\dds_signal_generator_axis_data_fifo_0_1.xci",
+        "inst_hier_path": "axis_data_fifo_0",
+        "parameters": {
+          "IS_ACLK_ASYNC": {
+            "value": "1"
+          }
+        }
+      },
+      "axis_data_fifo_1": {
+        "vlnv": "xilinx.com:ip:axis_data_fifo:2.0",
+        "ip_revision": "11",
+        "xci_name": "dds_signal_generator_axis_data_fifo_0_2",
+        "xci_path": "ip\\dds_signal_generator_axis_data_fifo_0_2\\dds_signal_generator_axis_data_fifo_0_2.xci",
+        "inst_hier_path": "axis_data_fifo_1",
+        "parameters": {
+          "IS_ACLK_ASYNC": {
+            "value": "1"
+          }
+        }
+      },
+      "axis_data_fifo_2": {
+        "vlnv": "xilinx.com:ip:axis_data_fifo:2.0",
+        "ip_revision": "11",
+        "xci_name": "dds_signal_generator_axis_data_fifo_0_3",
+        "xci_path": "ip\\dds_signal_generator_axis_data_fifo_0_3\\dds_signal_generator_axis_data_fifo_0_3.xci",
+        "inst_hier_path": "axis_data_fifo_2",
+        "parameters": {
+          "IS_ACLK_ASYNC": {
+            "value": "1"
+          }
+        }
+      },
+      "xlconstant_0": {
+        "vlnv": "xilinx.com:ip:xlconstant:1.1",
+        "ip_revision": "8",
+        "xci_name": "dds_signal_generator_xlconstant_0_0",
+        "xci_path": "ip\\dds_signal_generator_xlconstant_0_0\\dds_signal_generator_xlconstant_0_0.xci",
+        "inst_hier_path": "xlconstant_0",
+        "parameters": {
+          "CONST_VAL": {
+            "value": "5"
+          },
+          "CONST_WIDTH": {
+            "value": "8"
+          }
+        }
+      },
+      "xlconstant_1": {
+        "vlnv": "xilinx.com:ip:xlconstant:1.1",
+        "ip_revision": "8",
+        "xci_name": "dds_signal_generator_xlconstant_0_1",
+        "xci_path": "ip\\dds_signal_generator_xlconstant_0_1\\dds_signal_generator_xlconstant_0_1.xci",
+        "inst_hier_path": "xlconstant_1",
+        "parameters": {
+          "CONST_VAL": {
+            "value": "0"
+          },
+          "CONST_WIDTH": {
+            "value": "8"
+          }
+        }
+      },
+      "axis_data_fifo_3": {
+        "vlnv": "xilinx.com:ip:axis_data_fifo:2.0",
+        "ip_revision": "11",
+        "xci_name": "dds_signal_generator_axis_data_fifo_1_0",
+        "xci_path": "ip\\dds_signal_generator_axis_data_fifo_1_0\\dds_signal_generator_axis_data_fifo_1_0.xci",
+        "inst_hier_path": "axis_data_fifo_3",
+        "parameters": {
+          "IS_ACLK_ASYNC": {
+            "value": "1"
+          }
+        }
+      },
+      "aes_ctr_wrapper_0": {
+        "vlnv": "xilinx.com:module_ref:aes_ctr_wrapper:1.0",
+        "ip_revision": "1",
+        "xci_name": "dds_signal_generator_aes_ctr_wrapper_0_0",
+        "xci_path": "ip\\dds_signal_generator_aes_ctr_wrapper_0_0\\dds_signal_generator_aes_ctr_wrapper_0_0.xci",
+        "inst_hier_path": "aes_ctr_wrapper_0",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "aes_ctr_wrapper",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "tick_500k": {
+            "direction": "I"
+          },
+          "stream_in": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "stream_out": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      },
+      "aes_ctr_wrapper_1": {
+        "vlnv": "xilinx.com:module_ref:aes_ctr_wrapper:1.0",
+        "ip_revision": "1",
+        "xci_name": "dds_signal_generator_aes_ctr_wrapper_0_1",
+        "xci_path": "ip\\dds_signal_generator_aes_ctr_wrapper_0_1\\dds_signal_generator_aes_ctr_wrapper_0_1.xci",
+        "inst_hier_path": "aes_ctr_wrapper_1",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "aes_ctr_wrapper",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "tick_500k": {
+            "direction": "I"
+          },
+          "stream_in": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "stream_out": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      },
+      "aes_ctr_wrapper_2": {
+        "vlnv": "xilinx.com:module_ref:aes_ctr_wrapper:1.0",
+        "ip_revision": "1",
+        "xci_name": "dds_signal_generator_aes_ctr_wrapper_0_2",
+        "xci_path": "ip\\dds_signal_generator_aes_ctr_wrapper_0_2\\dds_signal_generator_aes_ctr_wrapper_0_2.xci",
+        "inst_hier_path": "aes_ctr_wrapper_2",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "aes_ctr_wrapper",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "tick_500k": {
+            "direction": "I"
+          },
+          "stream_in": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "stream_out": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      },
+      "aes_ctr_wrapper_3": {
+        "vlnv": "xilinx.com:module_ref:aes_ctr_wrapper:1.0",
+        "ip_revision": "1",
+        "xci_name": "dds_signal_generator_aes_ctr_wrapper_0_3",
+        "xci_path": "ip\\dds_signal_generator_aes_ctr_wrapper_0_3\\dds_signal_generator_aes_ctr_wrapper_0_3.xci",
+        "inst_hier_path": "aes_ctr_wrapper_3",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "aes_ctr_wrapper",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "tick_500k": {
+            "direction": "I"
+          },
+          "stream_in": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "stream_out": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      },
+      "multiplexer_0": {
+        "vlnv": "xilinx.com:module_ref:multiplexer:1.0",
+        "ip_revision": "1",
+        "xci_name": "dds_signal_generator_multiplexer_0_0",
+        "xci_path": "ip\\dds_signal_generator_multiplexer_0_0\\dds_signal_generator_multiplexer_0_0.xci",
+        "inst_hier_path": "multiplexer_0",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "multiplexer",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "tick_500k": {
+            "direction": "I"
+          },
+          "tick_2m": {
+            "direction": "I"
+          },
+          "sig_50k": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "sig_10k": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "dc_high": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "dc_low": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "tx_serial": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      },
+      "xlconstant_2": {
+        "vlnv": "xilinx.com:ip:xlconstant:1.1",
+        "ip_revision": "8",
+        "xci_name": "dds_signal_generator_xlconstant_2_0",
+        "xci_path": "ip\\dds_signal_generator_xlconstant_2_0\\dds_signal_generator_xlconstant_2_0.xci",
+        "inst_hier_path": "xlconstant_2",
+        "parameters": {
+          "CONST_WIDTH": {
+            "value": "8"
+          }
+        }
+      },
+      "util_vector_logic_0": {
+        "vlnv": "xilinx.com:ip:util_vector_logic:2.0",
+        "ip_revision": "3",
+        "xci_name": "dds_signal_generator_util_vector_logic_0_0",
+        "xci_path": "ip\\dds_signal_generator_util_vector_logic_0_0\\dds_signal_generator_util_vector_logic_0_0.xci",
+        "inst_hier_path": "util_vector_logic_0",
+        "parameters": {
+          "C_OPERATION": {
+            "value": "not"
+          }
+        }
+      },
+      "demultiplexer_0": {
+        "vlnv": "xilinx.com:module_ref:demultiplexer:1.0",
+        "ip_revision": "1",
+        "xci_name": "dds_signal_generator_demultiplexer_0_0",
+        "xci_path": "ip\\dds_signal_generator_demultiplexer_0_0\\dds_signal_generator_demultiplexer_0_0.xci",
+        "inst_hier_path": "demultiplexer_0",
+        "reference_info": {
+          "ref_type": "hdl",
+          "ref_name": "demultiplexer",
+          "boundary_crc": "0x0"
+        },
+        "ports": {
+          "clk": {
+            "type": "clk",
+            "direction": "I",
+            "parameters": {
+              "ASSOCIATED_RESET": {
+                "value": "rst",
+                "value_src": "constant"
+              }
+            }
+          },
+          "rst": {
+            "type": "rst",
+            "direction": "I"
+          },
+          "tick_500k": {
+            "direction": "I"
+          },
+          "tick_2m": {
+            "direction": "I"
+          },
+          "rx_serial": {
+            "direction": "I",
+            "left": "7",
+            "right": "0"
+          },
+          "final_50k_wave": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          },
+          "final_10k_wave": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          },
+          "final_dc_high_wave": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          },
+          "final_dc_low_wave": {
+            "direction": "O",
+            "left": "7",
+            "right": "0"
+          }
+        }
+      }
+    },
+    "nets": {
+      "Net": {
+        "ports": [
+          "clk",
+          "dds_10k/aclk",
+          "dds_50k/aclk",
+          "aes_ctr_wrapper_3/clk",
+          "aes_ctr_wrapper_2/clk",
+          "aes_ctr_wrapper_1/clk",
+          "aes_ctr_wrapper_0/clk",
+          "multiplexer_0/clk",
+          "axis_data_fifo_3/s_axis_aclk",
+          "axis_data_fifo_3/m_axis_aclk",
+          "axis_data_fifo_1/s_axis_aclk",
+          "axis_data_fifo_1/m_axis_aclk",
+          "axis_data_fifo_0/s_axis_aclk",
+          "axis_data_fifo_0/m_axis_aclk",
+          "demultiplexer_0/clk"
+        ]
+      },
+      "Net1": {
+        "ports": [
+          "tick_500k",
+          "dds_10k/aclken",
+          "dds_50k/aclken",
+          "aes_ctr_wrapper_1/tick_500k",
+          "aes_ctr_wrapper_2/tick_500k",
+          "aes_ctr_wrapper_3/tick_500k",
+          "aes_ctr_wrapper_0/tick_500k",
+          "multiplexer_0/tick_500k",
+          "axis_data_fifo_0/s_axis_tvalid",
+          "axis_data_fifo_1/s_axis_tvalid",
+          "axis_data_fifo_3/s_axis_tvalid",
+          "axis_data_fifo_2/s_axis_tvalid",
+          "demultiplexer_0/tick_500k"
+        ]
+      },
+      "Net2": {
+        "ports": [
+          "axis_data_fifo_2/s_axis_aclk",
+          "axis_data_fifo_2/m_axis_aclk"
+        ]
+      },
+      "aes_ctr_wrapper_0_stream_out": {
+        "ports": [
+          "aes_ctr_wrapper_0/stream_out",
+          "axis_data_fifo_2/s_axis_tdata"
+        ]
+      },
+      "aes_ctr_wrapper_1_stream_out": {
+        "ports": [
+          "aes_ctr_wrapper_1/stream_out",
+          "axis_data_fifo_0/s_axis_tdata"
+        ]
+      },
+      "aes_ctr_wrapper_2_stream_out": {
+        "ports": [
+          "aes_ctr_wrapper_2/stream_out",
+          "axis_data_fifo_1/s_axis_tdata"
+        ]
+      },
+      "aes_ctr_wrapper_3_stream_out": {
+        "ports": [
+          "aes_ctr_wrapper_3/stream_out",
+          "axis_data_fifo_3/s_axis_tdata"
+        ]
+      },
+      "axis_data_fifo_0_m_axis_tdata": {
+        "ports": [
+          "axis_data_fifo_0/m_axis_tdata",
+          "multiplexer_0/sig_50k"
+        ]
+      },
+      "axis_data_fifo_1_m_axis_tdata": {
+        "ports": [
+          "axis_data_fifo_1/m_axis_tdata",
+          "multiplexer_0/dc_high"
+        ]
+      },
+      "axis_data_fifo_2_m_axis_tdata": {
+        "ports": [
+          "axis_data_fifo_2/m_axis_tdata",
+          "multiplexer_0/sig_10k"
+        ]
+      },
+      "axis_data_fifo_3_m_axis_tdata": {
+        "ports": [
+          "axis_data_fifo_3/m_axis_tdata",
+          "multiplexer_0/dc_low"
+        ]
+      },
+      "dds_10k_m_axis_data_tdata": {
+        "ports": [
+          "dds_10k/m_axis_data_tdata",
+          "sig_10k",
+          "aes_ctr_wrapper_0/stream_in"
+        ]
+      },
+      "dds_50k_m_axis_data_tdata": {
+        "ports": [
+          "dds_50k/m_axis_data_tdata",
+          "sig_50k",
+          "aes_ctr_wrapper_1/stream_in"
+        ]
+      },
+      "multiplexer_0_tx_serial": {
+        "ports": [
+          "multiplexer_0/tx_serial",
+          "demultiplexer_0/rx_serial"
+        ]
+      },
+      "rst_1": {
+        "ports": [
+          "rst",
+          "aes_ctr_wrapper_1/rst",
+          "aes_ctr_wrapper_2/rst",
+          "aes_ctr_wrapper_3/rst",
+          "aes_ctr_wrapper_0/rst",
+          "multiplexer_0/rst",
+          "util_vector_logic_0/Op1",
+          "demultiplexer_0/rst"
+        ]
+      },
+      "tick_2m_1": {
+        "ports": [
+          "tick_2m",
+          "multiplexer_0/tick_2m",
+          "demultiplexer_0/tick_2m"
+        ]
+      },
+      "util_vector_logic_0_Res": {
+        "ports": [
+          "util_vector_logic_0/Res",
+          "axis_data_fifo_3/s_axis_aresetn",
+          "axis_data_fifo_1/s_axis_aresetn",
+          "axis_data_fifo_0/s_axis_aresetn",
+          "axis_data_fifo_2/s_axis_aresetn"
+        ]
+      },
+      "xlconstant_0_dout": {
+        "ports": [
+          "xlconstant_0/dout",
+          "aes_ctr_wrapper_2/stream_in"
+        ]
+      },
+      "xlconstant_1_dout": {
+        "ports": [
+          "xlconstant_1/dout",
+          "aes_ctr_wrapper_3/stream_in"
+        ]
+      },
+      "xlconstant_2_dout": {
+        "ports": [
+          "xlconstant_2/dout",
+          "axis_data_fifo_0/m_axis_tready",
+          "axis_data_fifo_1/m_axis_tready",
+          "axis_data_fifo_3/m_axis_tready",
+          "axis_data_fifo_2/m_axis_tready"
+        ]
+      }
+    }
+  }
+}

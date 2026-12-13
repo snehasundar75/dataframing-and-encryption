@@ -1,0 +1,8 @@
+function byte_out = analog_to_digital(audio_in)
+    % Scales -1.0 to 1.0 up to 0 to 255
+    byte_out = uint8((audio_in + 1) * 127.5);
+end
+function audio_out = digital_to_analog(byte_in)
+    % Scales the 0 to 255 bytes back to -1.0 to 1.0 for the speaker
+    audio_out = (double(byte_in) / 127.5) - 1.0;
+end

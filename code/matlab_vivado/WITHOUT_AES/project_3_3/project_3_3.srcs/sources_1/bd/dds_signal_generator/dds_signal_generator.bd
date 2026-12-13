@@ -1,0 +1,156 @@
+{
+  "design": {
+    "design_info": {
+      "boundary_crc": "0x50EA38015D5A3DBF",
+      "device": "xc7z010iclg225-1L",
+      "gen_directory": "../../../../project_3_3.gen/sources_1/bd/dds_signal_generator",
+      "name": "dds_signal_generator",
+      "rev_ctrl_bd_flag": "RevCtrlBdOff",
+      "synth_flow_mode": "Hierarchical",
+      "tool_version": "2023.2",
+      "validated": "true"
+    },
+    "design_tree": {
+      "dds_50k": "",
+      "dds_10k": ""
+    },
+    "ports": {
+      "sig_50k": {
+        "direction": "O",
+        "left": "7",
+        "right": "0"
+      },
+      "sig_10k": {
+        "direction": "O",
+        "left": "7",
+        "right": "0"
+      },
+      "clk": {
+        "direction": "I"
+      },
+      "tick_500k": {
+        "direction": "I"
+      }
+    },
+    "components": {
+      "dds_50k": {
+        "vlnv": "xilinx.com:ip:dds_compiler:6.0",
+        "ip_revision": "23",
+        "xci_name": "dds_signal_generator_dds_compiler_0_0",
+        "xci_path": "ip\\dds_signal_generator_dds_compiler_0_0\\dds_signal_generator_dds_compiler_0_0.xci",
+        "inst_hier_path": "dds_50k",
+        "parameters": {
+          "DDS_Clock_Rate": {
+            "value": "0.5"
+          },
+          "Frequency_Resolution": {
+            "value": "0.00001"
+          },
+          "Has_ACLKEN": {
+            "value": "true"
+          },
+          "Has_Phase_Out": {
+            "value": "false"
+          },
+          "M_DATA_Has_TUSER": {
+            "value": "Not_Required"
+          },
+          "Noise_Shaping": {
+            "value": "Auto"
+          },
+          "Output_Frequency1": {
+            "value": "0.05"
+          },
+          "Output_Selection": {
+            "value": "Sine"
+          },
+          "Output_Width": {
+            "value": "8"
+          },
+          "PINC1": {
+            "value": "110011001100110011001100110011001"
+          },
+          "Phase_Width": {
+            "value": "36"
+          },
+          "Spurious_Free_Dynamic_Range": {
+            "value": "48"
+          }
+        }
+      },
+      "dds_10k": {
+        "vlnv": "xilinx.com:ip:dds_compiler:6.0",
+        "ip_revision": "23",
+        "xci_name": "dds_signal_generator_dds_compiler_1_0",
+        "xci_path": "ip\\dds_signal_generator_dds_compiler_1_0\\dds_signal_generator_dds_compiler_1_0.xci",
+        "inst_hier_path": "dds_10k",
+        "parameters": {
+          "DDS_Clock_Rate": {
+            "value": "0.5"
+          },
+          "Frequency_Resolution": {
+            "value": "0.00001"
+          },
+          "Has_ACLKEN": {
+            "value": "true"
+          },
+          "Has_Phase_Out": {
+            "value": "false"
+          },
+          "M_DATA_Has_TUSER": {
+            "value": "Not_Required"
+          },
+          "Noise_Shaping": {
+            "value": "Auto"
+          },
+          "Output_Frequency1": {
+            "value": "0.01"
+          },
+          "Output_Selection": {
+            "value": "Sine"
+          },
+          "Output_Width": {
+            "value": "8"
+          },
+          "PINC1": {
+            "value": "1010001111010111000010100011110"
+          },
+          "Phase_Width": {
+            "value": "36"
+          },
+          "Spurious_Free_Dynamic_Range": {
+            "value": "48"
+          }
+        }
+      }
+    },
+    "nets": {
+      "Net": {
+        "ports": [
+          "clk",
+          "dds_10k/aclk",
+          "dds_50k/aclk"
+        ]
+      },
+      "Net1": {
+        "ports": [
+          "tick_500k",
+          "dds_10k/aclken",
+          "dds_50k/aclken"
+        ]
+      },
+      "dds_10k_m_axis_data_tdata": {
+        "ports": [
+          "dds_10k/m_axis_data_tdata",
+          "sig_10k"
+        ]
+      },
+      "dds_50k_m_axis_data_tdata": {
+        "ports": [
+          "dds_50k/m_axis_data_tdata",
+          "sig_50k"
+        ]
+      }
+    }
+  }
+}

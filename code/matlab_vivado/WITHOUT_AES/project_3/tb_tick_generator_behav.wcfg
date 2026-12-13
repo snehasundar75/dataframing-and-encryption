@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="tb_top_level_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="tb_top_level" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="260.213010 us"></ZoomStartTime>
+      <ZoomEndTime time="942.213011 us"></ZoomEndTime>
+      <Cursor1Time time="592.115000 us"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="100"></NameColumnWidth>
+      <ValueColumnWidth column_width="72"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="8" />
+   <wave_markers>
+      <marker time="114937658896" label="" />
+      <marker time="114887658896" label="" />
+      <marker time="114837658896" label="" />
+      <marker time="1000000000" label="" />
+      <marker time="402115100" label="" />
+      <marker time="800000000" label="" />
+      <marker time="880000000" label="" />
+   </wave_markers>
+   <wvobject fp_name="/tb_top_level/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/rst" type="logic">
+      <obj_property name="ElementShortName">rst</obj_property>
+      <obj_property name="ObjectShortName">rst</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/tick_500k_wire" type="logic">
+      <obj_property name="ElementShortName">tick_500k_wire</obj_property>
+      <obj_property name="ObjectShortName">tick_500k_wire</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/tx_serial" type="array">
+      <obj_property name="ElementShortName">tx_serial[7:0]</obj_property>
+      <obj_property name="ObjectShortName">tx_serial[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="AnalogYRangeType">ANALOG_YRANGETYPE_AUTO</obj_property>
+      <obj_property name="AnalogYRangeMin">0.000000</obj_property>
+      <obj_property name="AnalogYRRangeMax">0.000000</obj_property>
+      <obj_property name="AnalogInterpolation">ANALOG_INTERPOLATION_HOLD</obj_property>
+      <obj_property name="AnalogOffscale">ANALOG_OFFSCALE_HIDE</obj_property>
+      <obj_property name="AnalogHorizLine">0.000000</obj_property>
+      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/we_50k_rx" type="logic">
+      <obj_property name="ElementShortName">we_50k_rx</obj_property>
+      <obj_property name="ObjectShortName">we_50k_rx</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/we_10k_rx" type="logic">
+      <obj_property name="ElementShortName">we_10k_rx</obj_property>
+      <obj_property name="ObjectShortName">we_10k_rx</obj_property>
+      <obj_property name="CustomSignalColor">#FF0000</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_50k_wave" type="array">
+      <obj_property name="ElementShortName">final_50k_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_50k_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+      <obj_property name="AnalogYRangeType">ANALOG_YRANGETYPE_AUTO</obj_property>
+      <obj_property name="AnalogYRangeMin">0.000000</obj_property>
+      <obj_property name="AnalogYRRangeMax">0.000000</obj_property>
+      <obj_property name="AnalogInterpolation">ANALOG_INTERPOLATION_LINEAR</obj_property>
+      <obj_property name="AnalogOffscale">ANALOG_OFFSCALE_HIDE</obj_property>
+      <obj_property name="AnalogHorizLine">0.000000</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_top_level/final_10k_wave" type="array">
+      <obj_property name="ElementShortName">final_10k_wave[7:0]</obj_property>
+      <obj_property name="ObjectShortName">final_10k_wave[7:0]</obj_property>
+      <obj_property name="WaveformStyle">STYLE_ANALOG</obj_property>
+      <obj_property name="CellHeight">100</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+</wave_config>

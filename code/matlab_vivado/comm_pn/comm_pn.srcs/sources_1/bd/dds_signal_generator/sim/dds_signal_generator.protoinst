@@ -1,0 +1,9 @@
+{
+	"version": "1.0",
+	"modules": {
+		"dds_signal_generator": {
+			"proto_instances": {
+			}
+		}
+	}
+}
